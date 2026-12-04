@@ -4,7 +4,7 @@ window.ESAEMIP_POSTS = [
     "description": "WhatsApp과 Signal의 전달 확인, WhatsApp의 일회용 사전 키를 이용한 공격을 보며 종단간 암호화의 보호 범위를 다시 생각했다.",
     "date": "2026-12-04",
     "category": "research",
-    "minutes": 7,
+    "minutes": 8,
     "url": "posts/defcon33-silent-signals-review.html"
   },
   {
