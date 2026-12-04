@@ -28,7 +28,7 @@ window.ESAEMIP_POSTS = [
     "description": "공개된 교수 프로필의 유료 제공을 다룬 대법원 2014다235080 판결을 원심과 비교하고 현행 개인정보 보호법까지 살펴본 기록.",
     "date": "2026-12-04",
     "category": "writing",
-    "minutes": 18,
+    "minutes": 17,
     "url": "posts/privacy-law-public-profile-case.html"
   },
   {
