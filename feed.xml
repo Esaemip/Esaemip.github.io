@@ -6,6 +6,13 @@
     <description>개발과 정보보안을 공부하며 막힌 과정까지 남기는 기록장입니다.</description>
     <language>ko</language>
     <item>
+      <title>Go로 파일 업로드·공유 서비스를 만들며 배운 것</title>
+      <link>https://esaemip.github.io/posts/frontier-go-file-share.html</link>
+      <guid>https://esaemip.github.io/posts/frontier-go-file-share.html</guid>
+      <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
+      <description>작은 Go 웹 서버에서 출발해 파일 형식과 저장 경로를 검증하고, 웹과 curl로 공유 링크를 시험한 과정.</description>
+    </item>
+    <item>
       <title>DEF CON 33 리뷰: 암호화된 메신저가 조용히 흘리는 정보</title>
       <link>https://esaemip.github.io/posts/defcon33-silent-signals-review.html</link>
       <guid>https://esaemip.github.io/posts/defcon33-silent-signals-review.html</guid>
