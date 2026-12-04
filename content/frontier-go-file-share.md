@@ -83,7 +83,7 @@ log.Fatal((&http.Server{
 
 `s.routes()`는 URL과 처리 함수를 연결한다. 읽기와 쓰기에 시간 제한을 뒀고, 저장 폴더가 없으면 `os.MkdirAll(dataDir, 0700)`으로 만든다. `0700`과 뒤에 나올 `0600`은 Unix 계열 권한 표현이다. Windows에서 같은 보호가 되는지는 실제 ACL을 따로 확인해야 한다.
 
-로컬에서는 `frontier-go-share` 폴더에서 업로드 토큰을 설정하고 `go run .`을 실행한다. 아래는 다시 실행할 때 쓸 수 있는 PowerShell 예시다. 매번 새 난수 토큰을 만들며, 실제 사용한 값은 공개하지 않았다.
+로컬에서는 `frontier-go-share` 폴더에서 업로드 토큰을 설정하고 `go run .`을 실행한다. 아래는 새 토큰을 만들어 실행하는 PowerShell 예시다. 평가용 서버는 평가 담당자에게 별도로 전달한 임시 토큰을 `UPLOAD_TOKEN`으로 설정해 실행했다.
 
 ```powershell
 $bytes = New-Object byte[] 32
@@ -203,6 +203,13 @@ Get-FileHash .\downloaded.txt -Algorithm SHA256
 
 ## 웹 화면과 임시 공개 주소에서 확인한 것 {#public}
 
+> [!TIP] 평가용 접속 정보
+> 파일 공유 사이트: [https://premium-sake-blacks-bryan.trycloudflare.com/](https://premium-sake-blacks-bryan.trycloudflare.com/)
+>
+> 업로드 토큰: 평가 담당자에게 별도 제출
+>
+> 과제 확인을 위해 주소는 글에 공개하고 토큰은 평가 담당자에게 별도로 전달했다. 파일을 올릴 때는 토큰이 필요하고, 만들어진 공유 링크로 내려받을 때는 토큰이 필요하지 않다. Go 서버와 Cloudflare Tunnel을 켜 둔 동안에만 접속할 수 있으며, 평가가 끝나면 서버와 터널을 내려 토큰도 함께 폐기한다.
+
 로컬 주소인 `127.0.0.1`에서 업로드가 되는 것까지 확인했다. 다른 사람이 접속할 수 있게 Go 서버를 켜 둔 채 새 터미널에서 Cloudflare Quick Tunnel을 실행했다.
 
 ```powershell
@@ -211,24 +218,24 @@ cloudflared tunnel --url http://127.0.0.1:8080
 
 터널에서 받은 `https://...trycloudflare.com` 주소를 `PUBLIC_BASE_URL`로 설정하고 Go 서버를 다시 시작했다. 이 값을 바꾸지 않으면 업로드는 되더라도 응답 링크가 `localhost`를 가리킨다. 외부 요청은 임시 HTTPS 주소에서 터널 프로세스를 거쳐 내 PC의 8080 포트로 전달된다.
 
-그때 받은 [임시 주소](https://preference-virtual-marketplace-retain.trycloudflare.com/)를 브라우저에서 열고 `hello.txt`를 올렸다. 업로드 버튼 아래에 공유 링크가 떴다. 브라우저의 버튼과 `curl.exe`는 같은 `POST /api/upload`를 쓴다. 파일을 올릴 때는 토큰이 필요하지만, 공유 링크를 아는 사람은 토큰 없이 내려받을 수 있다. 테스트에는 `hello.txt`와 가짜 PNG처럼 공개해도 되는 파일만 사용했다.
+위의 공개 주소를 브라우저에서 열고 `hello.txt`를 올렸다. 업로드 버튼 아래에 공유 링크가 떴다. 브라우저의 버튼과 `curl.exe`는 같은 `POST /api/upload`를 쓴다. 테스트에는 `hello.txt`와 가짜 PNG처럼 공개해도 되는 파일만 사용했다.
 
-PowerShell에서도 이렇게 시험했다. `$base`는 당시 받은 주소이므로 다시 따라 할 때는 새 터널 주소로 바꿔야 한다.
+PowerShell에서도 같은 주소로 시험했다. Quick Tunnel을 새로 만들면 `$base`도 새 주소로 바꿔야 한다.
 
 ```powershell
-$base = 'https://preference-virtual-marketplace-retain.trycloudflare.com'
+$base = 'https://premium-sake-blacks-bryan.trycloudflare.com'
 $upload = curl.exe -sS -H "Authorization: Bearer $env:UPLOAD_TOKEN" -F 'file=@hello.txt;type=text/plain' "$base/api/upload" | ConvertFrom-Json
 curl.exe --fail-with-body -L -o .\downloaded.txt "$($upload.url)"
 ```
 
-이 명령을 실행할 때는 서버에 설정한 업로드 토큰과 같은 값을 PowerShell의 `$env:UPLOAD_TOKEN`에 넣어야 한다. 토큰 값은 글이나 사진에 넣지 않았다. 같은 공개 주소로 가짜 PNG와 `.html` 파일명을 보내자 각각 415가 나왔고, 없는 파일 ID를 요청하자 404가 나왔다.
+이 명령을 실행할 때는 별도로 전달한 평가용 토큰을 PowerShell의 `$env:UPLOAD_TOKEN`에 넣는다. 같은 공개 주소로 가짜 PNG와 `.html` 파일명을 보내자 각각 415가 나왔고, 없는 파일 ID를 요청하자 404가 나왔다.
 
 ![브라우저에서 파일을 선택하고 임시 공개 주소의 공유 링크를 받은 화면](../assets/posts/frontier-go-file-share/web-ui-redacted.png)
 
 `go test ./...`와 `go vet ./...`도 통과했다. 자동 테스트는 정상 업로드·다운로드, 잘못된 토큰, 확장자·MIME·내용 불일치, 빈 파일, 크기 초과, 잘못된 ID, 경로 이탈 시도를 다룬다.
 
 > [!NOTE] 현재 배포 상태
-> 지금 보고 있는 블로그와 내가 만든 파일 공유 사이트는 서로 별개다. 블로그는 GitHub Pages에 올려 두었기 때문에 계속 볼 수 있지만, 파일 공유 사이트는 내 컴퓨터의 Go 서버와 Cloudflare Tunnel이 켜져 있을 때만 접속할 수 있다. 글에 나온 `trycloudflare.com` 공유 주소는 당시 테스트에 사용한 임시 주소라 지금은 열리지 않을 수 있다. 휴대전화 데이터로 접속하는 테스트는 아직 못 했고, PC를 꺼도 동작하는 상시 서버도 아직 배포하지 않았다. `Dockerfile`과 `Caddyfile.example`은 다음 배포를 위해 남겨 둔 예시 파일이다.
+> 지금 보고 있는 블로그와 내가 만든 파일 공유 사이트는 서로 별개다. 블로그는 GitHub Pages에 올려 두었기 때문에 계속 볼 수 있지만, 파일 공유 사이트는 내 컴퓨터의 Go 서버와 Cloudflare Tunnel이 켜져 있을 때만 접속할 수 있다. 평가 기간에는 둘 다 켜 두지만 Quick Tunnel 주소는 상시 서비스 주소가 아니며, 터널을 다시 만들면 주소가 바뀔 수 있다. 휴대전화 데이터로 접속하는 테스트는 아직 못 했고, PC를 꺼도 동작하는 상시 서버도 아직 배포하지 않았다. `Dockerfile`과 `Caddyfile.example`은 다음 배포를 위해 남겨 둔 예시 파일이다.
 
 ## 지금까지 확인한 것 {#lessons}
 
