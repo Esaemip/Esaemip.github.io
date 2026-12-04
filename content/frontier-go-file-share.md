@@ -3,7 +3,7 @@ title: Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링�
 slug: frontier-go-file-share
 category: development
 date: 2026-12-04
-description: 로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.
+description: 로컬 HTTP 서버에서 시작해 업로드 보안을 붙이고, GitHub와 Render를 거쳐 실제 외부 서버에 배포한 기록.
 label: Frontier Mission
 cover: ../assets/posts/frontier-go-file-share/web-ui-redacted.png
 ---
@@ -12,7 +12,7 @@ cover: ../assets/posts/frontier-go-file-share/web-ui-redacted.png
 
 이번 미션에서는 파일 하나를 올리면 바로 공유 링크가 생기는 사이트를 Go로 만들었다. 업로드 응답만 확인하고 끝내는 것이 아니라, 파일을 서버에 저장하고 링크로 다시 내려받는 과정까지 직접 연결해 보고 싶었다.
 
-먼저 로컬 서버에서 요청 경로와 방식을 확인한 뒤 업로드 화면과 API를 붙였다. 파일을 받을 때는 크기, 확장자, MIME 타입과 실제 내용을 검사하고, 원본 파일명 대신 랜덤 ID로 저장했다. 마지막에는 Cloudflare Tunnel로 임시 공개 주소를 열어 브라우저와 `curl.exe`에서 같은 기능이 동작하는지 확인했다.
+먼저 로컬 서버에서 요청 경로와 방식을 확인한 뒤 업로드 화면과 API를 붙였다. 파일을 받을 때는 크기, 확장자, MIME 타입과 실제 내용을 검사하고, 원본 파일명 대신 랜덤 ID로 저장했다. 처음에는 Cloudflare Tunnel로 임시 공개 주소를 열었다. 여기까지면 외부 접속도 해결됐다고 생각했는데, 검수 의견은 달랐다. 터널은 내 PC의 서버를 밖으로 연결할 뿐 서버 자체를 배포한 것은 아니었다. 그래서 코드를 GitHub에 올리고 Render 무료 Web Service에 Go 서버를 다시 배포했다.
 
 작업 폴더는 두 개였다. `go-web-practice`는 `127.0.0.1:8081`에서 요청을 받아 보는 연습 서버다. `frontier-go-share`는 업로드 화면과 공유 링크까지 붙인 파일 공유 앱이다. 스크린샷 속 8081 포트는 연습 서버이고, 공개 주소에서 나온 415·404는 파일 공유 앱의 결과다. 코드 초안을 짤 때 AI 도움도 받았다. 이해되지 않는 부분은 다시 묻고, 직접 명령을 실행해 응답과 저장 파일을 확인했다. 사진에 보이던 개인 경로 등은 가렸다.
 
@@ -38,7 +38,7 @@ Go 표준 라이브러리 `net/http`에서 `HandleFunc`로 함수를 등록하�
 | `main.go` | 설정 읽기, URL 라우팅, 업로드와 다운로드 처리 |
 | `ui.go` | 브라우저에 보여 줄 HTML·CSS와 업로드용 JavaScript |
 | `main_test.go` | `httptest`로 정상 요청과 거부 요청 검사 |
-| `Dockerfile`, `Caddyfile.example` | 나중에 상시 서버로 옮길 때 참고할 배포 예시 |
+| `Dockerfile`, `Caddyfile.example` | 컨테이너 빌드와 외부 서버 배포 설정 |
 
 파일이 오가는 순서는 이랬다.
 
@@ -50,7 +50,7 @@ Go 표준 라이브러리 `net/http`에서 `HandleFunc`로 함수를 등록하�
   → GET /files/<ID> : 저장한 파일을 첨부 파일로 내려줌
 ```
 
-공개 주소로 시험할 때는 Cloudflare Quick Tunnel이 외부 요청을 내 PC의 Go 서버에 전달한다. 블로그는 GitHub Pages에 따로 올렸다. 그래서 Go 서버가 꺼져도 이 글은 읽을 수 있지만, 임시 파일 공유 주소는 서버와 터널이 켜져 있어야 동작한다.
+처음 공개 주소로 시험할 때는 Cloudflare Quick Tunnel이 외부 요청을 내 PC의 Go 서버에 전달했다. 이후에는 같은 코드를 Render에 배포해 Go 프로세스가 외부 서버에서 직접 실행되게 했다. 블로그는 GitHub Pages에 따로 올라가고, 파일 공유 사이트는 Render에서 실행된다.
 
 ## Go 서버를 실제로 켠 순서 {#server}
 
@@ -204,7 +204,7 @@ Get-FileHash .\downloaded.txt -Algorithm SHA256
 ## 웹 화면과 임시 공개 주소에서 확인한 것 {#public}
 
 > [!TIP] 평가용 접속 정보
-> 파일 공유 사이트: [https://premium-sake-blacks-bryan.trycloudflare.com/](https://premium-sake-blacks-bryan.trycloudflare.com/)
+> 파일 공유 사이트: [https://frontier-go-share.onrender.com/](https://frontier-go-share.onrender.com/)
 >
 > 업로드 토큰: 평가 담당자에게 별도 제출
 
@@ -216,7 +216,7 @@ cloudflared tunnel --url http://127.0.0.1:8080
 
 터널에서 받은 `https://...trycloudflare.com` 주소를 `PUBLIC_BASE_URL`로 설정하고 Go 서버를 다시 시작했다. 이 값을 바꾸지 않으면 업로드는 되더라도 응답 링크가 `localhost`를 가리킨다. 외부 요청은 임시 HTTPS 주소에서 터널 프로세스를 거쳐 내 PC의 8080 포트로 전달된다.
 
-위의 공개 주소를 브라우저에서 열고 `hello.txt`를 올렸다. 업로드 버튼 아래에 공유 링크가 떴다. 브라우저의 버튼과 `curl.exe`는 같은 `POST /api/upload`를 쓴다. 테스트에는 `hello.txt`와 가짜 PNG처럼 공개해도 되는 파일만 사용했다.
+당시 터널 주소를 브라우저에서 열고 `hello.txt`를 올렸다. 업로드 버튼 아래에 공유 링크가 떴다. 브라우저의 버튼과 `curl.exe`는 같은 `POST /api/upload`를 쓴다. 테스트에는 `hello.txt`와 가짜 PNG처럼 공개해도 되는 파일만 사용했다.
 
 PowerShell에서도 같은 주소로 시험했다. Quick Tunnel을 새로 만들면 `$base`도 새 주소로 바꿔야 한다.
 
@@ -232,17 +232,74 @@ curl.exe --fail-with-body -L -o .\downloaded.txt "$($upload.url)"
 
 `go test ./...`와 `go vet ./...`도 통과했다. 자동 테스트는 정상 업로드·다운로드, 잘못된 토큰, 확장자·MIME·내용 불일치, 빈 파일, 크기 초과, 잘못된 ID, 경로 이탈 시도를 다룬다.
 
-> [!NOTE] 현재 배포 상태
-> 지금 보고 있는 블로그와 내가 만든 파일 공유 사이트는 서로 별개다. 블로그는 GitHub Pages에 올려 두었기 때문에 계속 볼 수 있지만, 파일 공유 사이트는 내 컴퓨터의 Go 서버와 Cloudflare Tunnel이 켜져 있을 때만 접속할 수 있다. 평가 기간에는 둘 다 켜 두지만 Quick Tunnel 주소는 상시 서비스 주소가 아니며, 터널을 다시 만들면 주소가 바뀔 수 있다. 휴대전화 데이터로 접속하는 테스트는 아직 못 했고, PC를 꺼도 동작하는 상시 서버도 아직 배포하지 않았다. `Dockerfile`과 `Caddyfile.example`은 다음 배포를 위해 남겨 둔 예시 파일이다.
+## 터널에서 끝내지 않고 Render에 배포하기 {#render}
+
+여기서 끝난 줄 알았는데 검수 과정에서 “실제 외부에서 접근 가능한 서버에 배포했다고 보기 어렵다”는 의견을 받았다. 맞는 말이었다. Quick Tunnel은 외부 주소를 만들어 주지만 실제 Go 서버는 계속 내 PC에서 돌고 있었다. 내 PC나 터널 프로세스를 끄면 사이트도 바로 닫힌다.
+
+이번에는 Go 서버 자체를 외부에서 실행하기로 했다. 먼저 `frontier-go-share` 폴더를 Git 저장소로 만들고 GitHub의 `Esaemip/frontier-go-share` 저장소에 올렸다. 처음에는 커밋이 없어서 `src refspec main does not match any`가 나왔고, GitHub 저장소를 만들기 전에는 `Repository not found`도 봤다. 첫 커밋을 만든 뒤 빈 GitHub 저장소를 생성하고 다시 푸시하니 `main -> main`이 정상적으로 올라갔다.
+
+```powershell
+git init
+git branch -M main
+git add .
+git commit -m "feat: deploy Go file sharing server"
+git remote add origin https://github.com/Esaemip/frontier-go-share.git
+git push -u origin main
+```
+
+`.local-token`, 로컬 데이터 폴더와 실행 파일은 `.gitignore`에 넣었다. 업로드 토큰은 코드나 GitHub에 적지 않고 Render의 환경변수로만 전달했다.
+
+Render가 GitHub 저장소를 읽도록 연결할 때는 전체 저장소 권한 대신 이 프로젝트 하나만 선택했다. 아래 화면에서는 권한 범위를 고르는 단계가 보인다. 실제 설치에서는 `Only select repositories`를 선택하고 `frontier-go-share`만 허용했다.
+
+![Render GitHub App을 설치하면서 접근할 저장소 범위를 고르는 화면](../assets/posts/frontier-go-file-share/render-github-permission.png "전체 저장소 대신 파일 공유 프로젝트 하나만 연결했다.")
+
+Render의 `New Web Service`에서 Git Provider를 선택하자 방금 올린 저장소가 목록에 나타났다. 이 저장소를 배포 원본으로 골랐다.
+
+![Render의 새 Web Service 화면에서 frontier-go-share GitHub 저장소를 선택하는 모습](../assets/posts/frontier-go-file-share/render-repository-select.png "GitHub에 올린 frontier-go-share 저장소를 배포 원본으로 선택했다.")
+
+배포 방식은 저장소에 이미 있던 `Dockerfile`을 사용하는 Docker로 정했다. 비용이 생기지 않도록 Compute는 `$0 / month`의 Free를 골랐다. 환경변수는 다음과 같이 넣었다.
+
+| 환경 변수 | Render에 넣은 값 | 이유 |
+| --- | --- | --- |
+| `UPLOAD_TOKEN` | 평가용 임시 토큰 | 업로드 요청 인증. 값은 공개하지 않음 |
+| `ADDR` | `:10000` | Render가 전달하는 HTTP 요청을 받을 포트 |
+| `DATA_DIR` | `/data` | 컨테이너 안에서 파일을 저장할 위치 |
+| `PUBLIC_BASE_URL` | `https://frontier-go-share.onrender.com` | 응답의 공유 링크가 Render 주소를 가리키게 함 |
+
+Health Check Path에는 `/healthz`를 넣었다. 첫 배포가 끝난 뒤 `PUBLIC_BASE_URL`을 실제 발급 주소로 추가했고, 환경변수 변경에 따른 재배포도 정상적으로 끝났다. 대시보드에서 `Deploy succeeded | Live`를 확인했다.
+
+![Render에서 Go 파일 공유 서버 배포가 성공하고 Live 상태가 된 화면](../assets/posts/frontier-go-file-share/render-deploy-live.png "환경변수를 반영한 재배포가 성공해 외부 서버가 Live 상태가 됐다.")
+
+## 외부 Render 서버에서 다시 검증하기 {#render-verification}
+
+배포 화면만 보고 끝내지 않고 `https://frontier-go-share.onrender.com`을 외부에서 다시 호출했다. 확인 결과는 다음과 같았다.
+
+| 확인한 요청 | 결과 |
+| --- | --- |
+| `GET /healthz` | `204 No Content` |
+| `GET /` | `200 OK` |
+| 토큰 없이 `POST /api/upload` | `401 Unauthorized` |
+| 정상 토큰과 TXT 업로드 | `201 Created`, Render 공유 URL 반환 |
+| 반환된 `/files/<ID>` 다운로드 | 올린 파일과 내용 일치 |
+| 내용이 텍스트인 가짜 PNG 업로드 | `415 Unsupported Media Type` |
+
+공유 URL의 앞부분도 `https://frontier-go-share.onrender.com/files/`로 나왔다. 이 확인으로 `PUBLIC_BASE_URL`이 제대로 반영된 것까지 알 수 있었다. 이제 Cloudflare Tunnel을 켜지 않아도 외부 주소에서 사이트가 열린다.
+
+> [!NOTE] 무료 배포에서 남은 제한
+> Render 무료 인스턴스는 한동안 요청이 없으면 잠들기 때문에 첫 접속이 늦을 수 있다. 또한 무료 서비스의 로컬 파일시스템은 영구 저장소가 아니어서 재배포나 재시작 뒤 업로드 파일이 사라질 수 있다. 이번 미션의 외부 서버 배포와 동작 확인은 마쳤지만, 실제 서비스로 운영하려면 Persistent Disk나 S3·R2 같은 객체 저장소를 붙여야 한다.
 
 ## 지금까지 확인한 것 {#lessons}
 
 처음 업로드 요청의 응답에는 `hello.txt`, `7바이트`가 찍혔다. 하지만 그때 파일은 저장되지 않았다. `io.Discard`를 쓰던 코드를 저장 코드로 바꾸고, 디렉터리에 파일이 생기는 것까지 확인해야 했다. 다운로드도 마찬가지였다. `curl.exe` 명령이 실패했을 때는 서버보다 먼저 입력한 URL부터 확인했다.
 
-화면의 파일 선택칸에서 허용 형식만 보이게 해도 `curl.exe`로는 다른 파일을 보낼 수 있다. 그래서 서버가 확장자, 선언 MIME, 실제 내용, 크기, 저장 경로를 확인하게 했다. 가짜 PNG의 415와 잘못된 ID의 404는 공개 주소에서도 확인했다. 아직 남은 일은 PC가 꺼져도 열리는 서버를 마련하고 다른 네트워크에서 실제로 접속해 보는 것이다.
+화면의 파일 선택칸에서 허용 형식만 보이게 해도 `curl.exe`로는 다른 파일을 보낼 수 있다. 그래서 서버가 확장자, 선언 MIME, 실제 내용, 크기, 저장 경로를 확인하게 했다. 가짜 PNG의 415와 잘못된 ID의 404는 임시 공개 주소에서 확인했고, Render 배포 뒤에도 인증 실패·정상 업로드·다운로드·가짜 PNG 거부를 다시 확인했다.
+
+이번에 가장 크게 배운 부분은 “외부에서 접속된다”와 “외부 서버에 배포됐다”가 같은 말이 아니라는 점이다. Quick Tunnel은 로컬 서버를 밖으로 이어 주는 도구였고, Render 배포는 Go 프로세스 자체가 외부 서버에서 실행되는 방식이었다. 지금 남은 일은 무료 인스턴스의 임시 파일시스템을 영구 저장소로 바꾸는 것이다.
 
 ## 참고 자료 {#references}
 
 - [Go net/http 문서](https://pkg.go.dev/net/http)
 - [Go mime/multipart 문서](https://pkg.go.dev/mime/multipart)
 - [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+- [Render Web Services 문서](https://render.com/docs/web-services)
+- [Render Persistent Disks 문서](https://render.com/docs/disks)

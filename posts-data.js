@@ -9,10 +9,10 @@ window.ESAEMIP_POSTS = [
   },
   {
     "title": "Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링크까지",
-    "description": "로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.",
+    "description": "로컬 HTTP 서버에서 시작해 업로드 보안을 붙이고, GitHub와 Render를 거쳐 실제 외부 서버에 배포한 기록.",
     "date": "2026-12-04",
     "category": "development",
-    "minutes": 19,
+    "minutes": 24,
     "url": "posts/frontier-go-file-share.html"
   },
   {

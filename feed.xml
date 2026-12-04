@@ -17,7 +17,7 @@
       <link>https://esaemip.github.io/posts/frontier-go-file-share.html</link>
       <guid>https://esaemip.github.io/posts/frontier-go-file-share.html</guid>
       <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
-      <description>로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.</description>
+      <description>로컬 HTTP 서버에서 시작해 업로드 보안을 붙이고, GitHub와 Render를 거쳐 실제 외부 서버에 배포한 기록.</description>
     </item>
     <item>
       <title>DEF CON 33 리뷰: 암호화된 메신저가 조용히 흘리는 정보</title>
