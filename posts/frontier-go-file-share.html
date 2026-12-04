@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f3f6f2">
   <link rel="canonical" href="https://esaemip.github.io/posts/frontier-go-file-share.html">
   <meta property="og:site_name" content="Esaemip">
-  <meta property="og:title" content="Go로 파일 업로드·공유 서비스를 만들며 배운 것">
+  <meta property="og:title" content="Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링크까지">
   <meta property="og:description" content="PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://esaemip.github.io/posts/frontier-go-file-share.html">
@@ -15,7 +15,7 @@
   <meta property="og:locale" content="ko_KR">
   <meta property="article:published_time" content="2026-12-04T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Go로 파일 업로드·공유 서비스를 만들며 배운 것 — Esaemip</title>
+  <title>Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링크까지 — Esaemip</title>
   <script>(function(){var t;try{t=localStorage.getItem("esaemip-theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"})()</script>
   <link rel="icon" href="../assets/fox-mark.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="Esaemip의 기록" href="../feed.xml">
@@ -33,9 +33,9 @@
     <article>
       <header class="post-header">
         <p class="post-category">01 · 개발</p>
-        <h1>Go로 파일 업로드·공유 서비스를 만들며 배운 것</h1>
+        <h1>Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링크까지</h1>
         <p class="post-lead">PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.</p>
-        <div class="post-meta"><time datetime="2026-12-04">2026. 12. 04.</time><span>약 20분</span><span>Frontier Mission</span></div>
+        <div class="post-meta"><time datetime="2026-12-04">2026. 12. 04.</time><span>약 19분</span><span>Frontier Mission</span></div>
       </header>
       <nav class="post-toc" aria-label="이 글의 순서">
         <span>이 글에서</span>
@@ -50,46 +50,46 @@
         <a href="#download"><b>09</b> 공유 링크로 내려받고 오류를 고치기</a>
         <a href="#public"><b>10</b> 웹 화면과 임시 공개 주소에서 확인한 것</a>
         <a href="#blog"><b>11</b> 이 블로그 글을 올린 곳</a>
-        <a href="#lessons"><b>12</b> 이번에 배운 점</a>
+        <a href="#lessons"><b>12</b> 지금까지 확인한 것</a>
         <a href="#references"><b>13</b> 참고 자료</a>
       </nav>
       <div class="article-body">
         <section id="start">
           <p class="article-number">01</p>
           <h2>미션을 시작하며</h2>
-          <p>처음에 나는 <code>func main()</code>을 PowerShell 창에 그대로 붙여 넣었다. 오류가 한꺼번에 뜨길래 코드가 틀린 줄 알았다. 알고 보니 PowerShell은 Go 코드를 작성하는 곳이 아니라 <strong>Go 프로그램을 실행하는 명령을 입력하는 곳</strong>이었다. 코드는 <code>main.go</code>에 저장하고 터미널에서는 <code>go run .</code>을 쳐야 했다. 이 글은 정말 그 지점에서 시작한 파일 공유 사이트 제작 기록이다.</p>
-          <p>미션에서 요구한 것은 파일을 서버에 저장하고, 다른 사람이 링크로 내려받을 수 있게 만드는 일이었다. 웹 화면과 <code>curl</code> 양쪽에서 업로드가 되어야 했고, 확장자·MIME·저장 경로 검사도 필요했다. 결과만 보면 업로드 버튼 하나지만, 내가 실제로 해야 했던 일은 <strong>화면 만들기 → HTTP 요청 받기 → 파일 검증하기 → 디스크에 저장하기 → 공유 URL 만들기 → 다시 내려주기</strong>였다.</p>
-          <p>작업 폴더는 둘이다. <code>go-web-practice</code>는 <code>127.0.0.1:8081</code>에서 경로와 메서드, 파일 업로드를 한 단계씩 익힌 연습용 서버다. <code>frontier-go-share</code>는 그 뒤에 만든 최종 파일 공유 사이트다. 아래 로컬 터미널 사진 중 일부는 연습 과정이고, 공개 주소의 415·404 응답은 최종 서비스에서 직접 확인한 결과다. 코드 초안과 설명에는 AI의 도움을 받았고, 내가 직접 명령을 실행하며 결과를 확인했다. 공개 사진에서는 개인 컴퓨터의 사용자 경로와 파일명 팝업을 가렸다.</p>
+          <p>처음에는 <code>func main()</code>을 PowerShell 창에 그대로 입력했다. 화면에는 <code>&#39;(&#39; 뒤에 식이 와야 합니다</code> 같은 오류가 줄줄이 떴다. Go 코드를 입력할 곳이 아니었다. 코드는 <code>main.go</code> 파일에 저장하고, PowerShell에서는 그 파일을 실행하는 <code>go run .</code>을 입력해야 했다. 파일 공유 사이트를 만들기 전에 터미널과 소스 파일의 차이부터 익혔다.</p>
+          <p>미션은 Go로 파일 업로드와 공유 기능을 만들고, 웹 화면과 <code>curl</code>에서 모두 사용해 보는 것이었다. 파일을 안전한 경로에 저장하고, 확장자와 MIME 타입을 검사하고, 외부에서 열 수 있는 공유 링크도 만들어야 했다. 이 글에는 연습용 서버에서 시작해 화면과 업로드 API를 연결하고, 임시 공개 주소로 시험한 과정을 적었다.</p>
+          <p>폴더가 둘이라 먼저 구분해 둔다. <code>go-web-practice</code>는 <code>127.0.0.1:8081</code>에서 요청을 받아 보는 연습용 서버다. <code>frontier-go-share</code>는 업로드 화면과 공유 링크까지 붙인 파일 공유 앱이다. 아래 터미널 사진 중에는 연습 서버 화면이 있고, 공개 주소에서 받은 415·404 응답은 파일 공유 앱의 결과다. 코드 초안을 만드는 데 AI 도움을 받았다. 나는 이해되지 않는 부분을 다시 물어보고, 명령을 실행해 응답과 저장 파일을 확인했다. 사진에 보이던 개인 경로 등은 가렸다.</p>
         </section>
         <section id="http">
           <p class="article-number">02</p>
           <h2>첫 단계: HTTP 요청을 눈으로 보기</h2>
           <p>Go 표준 라이브러리 <code>net/http</code>에서 <code>HandleFunc</code>로 함수를 등록하면, 브라우저 요청이 들어올 때 그 함수가 실행된다. 처음에는 복잡한 화면을 만들지 않고 요청의 경로와 메서드만 출력했다. 서버를 실행한 창은 요청을 기다리게 두고, 새 PowerShell 탭이나 브라우저에서 접속했다.</p>
-          <p>첫 프로그램에서 브라우저로 <code>http://127.0.0.1:8081/hello</code>를 열자 경로 <code>/hello</code>와 메서드 <code>GET</code>이 보였다. 그제야 URL의 경로가 <code>r.URL.Path</code>로, 브라우저의 요청 방식이 <code>r.Method</code>로 들어온다는 것이 눈에 들어왔다.</p>
+          <p>브라우저에서 <code>http://127.0.0.1:8081/hello</code>를 열었다. 화면에는 <code>경로: /hello</code>, <code>방식: GET</code>이 나왔다. 주소창의 <code>/hello</code>가 <code>r.URL.Path</code>로 들어오고, 브라우저가 보낸 요청 방식은 <code>r.Method</code>로 확인할 수 있었다.</p>
           <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/http-route.png" alt="로컬 Go 서버에서 /hello 경로와 GET 메서드를 확인한 화면" loading="lazy" decoding="async"><figcaption>로컬 Go 서버에서 /hello 경로와 GET 메서드를 확인한 화면</figcaption></figure>
-          <p><code>127.0.0.1</code>은 내 컴퓨터를 가리킨다. 이 단계의 서버는 다른 사람에게 공개된 서비스가 아니었다. 나중에 외부 접속을 시험하면서 로컬 주소와 공개 주소의 차이도 분명해졌다.</p>
+          <p><code>127.0.0.1</code>은 내 컴퓨터를 가리킨다. 이 주소는 내 PC에서만 열린다. 다른 사람이 접속하려면 나중에 터널에서 받은 공개 주소를 써야 했다.</p>
         </section>
         <section id="structure">
           <p class="article-number">03</p>
           <h2>최종 파일 공유 사이트의 구조</h2>
-          <p>연습 서버 다음에는 <code>frontier-go-share</code> 폴더에 실제 사이트를 구성했다. 외부 프런트엔드 프레임워크 없이 Go 표준 라이브러리와 작은 HTML·CSS·JavaScript 화면을 사용했다. 파일마다 맡은 역할을 나누니 그제야 “사이트를 만들었다”는 말이 구체적으로 이해됐다.</p>
+          <p>연습 서버에서 요청을 읽어 본 뒤 <code>frontier-go-share</code> 폴더에 사이트를 만들었다. 별도 프런트엔드 프레임워크는 쓰지 않았다. Go가 HTML 화면을 보내고, 화면의 JavaScript가 같은 Go 서버로 파일을 보낸다. 각 파일은 이렇게 나눴다.</p>
           <div class="table-wrap"><table><thead><tr><th>파일</th><th>역할</th></tr></thead><tbody><tr><td><code>go.mod</code></td><td>Go 모듈 이름과 버전</td></tr><tr><td><code>main.go</code></td><td>설정 읽기, URL 라우팅, 업로드와 다운로드 처리</td></tr><tr><td><code>ui.go</code></td><td>브라우저에 보여 줄 HTML·CSS와 업로드용 JavaScript</td></tr><tr><td><code>main_test.go</code></td><td><code>httptest</code>로 정상 요청과 거부 요청 검사</td></tr><tr><td><code>Dockerfile</code>, <code>Caddyfile.example</code></td><td>나중에 상시 서버로 옮길 때 참고할 배포 예시</td></tr></tbody></table></div>
-          <p>요청이 오가는 순서를 그리면 이렇다.</p>
+          <p>파일을 올린 뒤 다시 받기까지의 경로는 다음과 같다.</p>
           <pre data-lang="text"><code class="language-text">브라우저 또는 curl
   → Go 서버의 주소별 핸들러
   → POST /api/upload : 파일 검사 후 data/&lt;ID&gt;와 data/&lt;ID&gt;.json 저장
   → 201 응답의 공유 URL
   → GET /files/&lt;ID&gt; : 저장한 파일을 첨부 파일로 내려줌</code></pre>
-          <p>공개 주소로 시험할 때는 브라우저와 내 PC의 Go 서버 사이에 Cloudflare Quick Tunnel이 하나 더 들어간다. 지금 읽는 블로그를 보여 주는 GitHub Pages와 파일을 저장하는 Go 서비스도 서로 다른 사이트다. <strong>블로그 글이 계속 열리는 것과 임시 파일 공유 서버가 계속 켜져 있는 것은 별개의 문제</strong>다.</p>
+          <p>공개 주소로 시험할 때는 Cloudflare Quick Tunnel이 외부 요청을 내 PC의 Go 서버에 전달한다. 이 글이 올라간 GitHub Pages는 별도다. 블로그는 Go 서버가 꺼져도 열리지만, 임시 파일 공유 주소는 서버와 터널이 켜져 있어야 동작한다.</p>
         </section>
         <section id="server">
           <p class="article-number">04</p>
           <h2>Go 서버를 실제로 켠 순서</h2>
-          <p>프로젝트를 처음부터 다시 만든다면 새 폴더에서 <code>go mod init example.com/frontier-go-share</code>로 모듈을 시작할 수 있다. 현재 <code>go.mod</code>에도 이 모듈 이름과 <code>go 1.22</code>가 적혀 있다. <code>example.com</code>은 여기서는 Go 모듈의 식별자일 뿐, 그 주소에 사이트가 배포됐다는 뜻은 아니다. 그다음 <code>main.go</code>와 <code>ui.go</code>를 넣었다.</p>
+          <p><code>frontier-go-share</code>에는 <code>go.mod</code>, <code>main.go</code>, <code>ui.go</code>를 두었다. 다시 만들 때는 새 폴더에서 <code>go mod init example.com/frontier-go-share</code>로 시작하면 된다. <code>go.mod</code>에는 Go 1.22가 적혀 있다. 여기서 <code>example.com</code>은 모듈 이름의 일부이고, 실제 사이트 주소는 아니다.</p>
           <p><code>main.go</code>의 <code>main()</code>은 실행할 때 설정 네 가지를 읽는다.</p>
           <div class="table-wrap"><table><thead><tr><th>환경 변수</th><th>쓰는 곳</th><th>설정하지 않았을 때</th></tr></thead><tbody><tr><td><code>UPLOAD_TOKEN</code></td><td>업로드 요청의 Bearer 토큰. 32자 미만이면 시작을 거부</td><td>필수</td></tr><tr><td><code>PUBLIC_BASE_URL</code></td><td>업로드 응답에 넣을 공유 링크의 앞부분</td><td><code>http://localhost:8080</code></td></tr><tr><td><code>DATA_DIR</code></td><td>파일과 메타데이터를 보관할 폴더</td><td><code>./data</code></td></tr><tr><td><code>ADDR</code></td><td>Go 서버가 요청을 받을 주소</td><td><code>:8080</code></td></tr></tbody></table></div>
-          <p>처음엔 <code>PUBLIC_BASE_URL</code>과 <code>ADDR</code>이 헷갈렸다. <code>ADDR</code>은 서버가 실제로 듣는 주소이고, <code>PUBLIC_BASE_URL</code>은 <strong>링크를 만들어 돌려줄 때 쓰는 주소</strong>다. 그래서 공개 터널을 붙였는데도 <code>PUBLIC_BASE_URL</code>을 그대로 두면 응답에 <code>localhost</code> 링크가 나온다. 코드에서는 공개 주소가 올바른 HTTP(S) 원점 주소인지도 확인한다.</p>
-          <p>설정과 저장 폴더를 준비한 뒤 실제 코드는 서버 객체를 만들고 <code>http.Server</code>를 실행한다. 아래는 <code>main.go</code>에서 그 부분만 옮긴 것이다.</p>
+          <p><code>ADDR</code>은 Go 서버가 요청을 기다리는 주소다. <code>PUBLIC_BASE_URL</code>은 업로드가 끝났을 때 돌려줄 공유 링크의 앞부분이다. 서버를 <code>:8080</code>에 띄운 채 터널로 공개했다면, <code>PUBLIC_BASE_URL</code>에는 터널 주소를 넣어야 한다. 기본값을 그대로 쓰면 공유 링크가 <code>localhost</code>로 만들어져 다른 사람은 열 수 없다. 코드는 이 값이 올바른 HTTP(S) 주소인지도 검사한다.</p>
+          <p><code>main.go</code>는 설정을 읽고 <code>DATA_DIR</code>을 만든 다음 HTTP 서버를 켠다. 아래는 서버를 실행하는 부분이다.</p>
           <pre data-lang="go"><code class="language-go">s := &amp;server{dataDir: dataDir, token: []byte(token), baseURL: base}
 log.Fatal((&amp;http.Server{
     Addr:              addr,
@@ -99,8 +99,8 @@ log.Fatal((&amp;http.Server{
     WriteTimeout:      30 * time.Second,
     IdleTimeout:       60 * time.Second,
 }).ListenAndServe())</code></pre>
-          <p><code>s.routes()</code>가 URL별 처리 함수를 묶는다. 읽기·쓰기 시간 제한도 뒀다. <code>DATA_DIR</code>이 없으면 <code>os.MkdirAll(dataDir, 0700)</code>으로 생성한다. 이 숫자와 뒤에 나올 파일 권한 <code>0600</code>은 Unix 계열 권한 기준이므로, Windows에서 권한을 확인하려면 실제 ACL도 살펴봐야 한다.</p>
-          <p>로컬에서 실행할 때는 <code>frontier-go-share</code> 폴더로 이동하고 토큰을 환경 변수에 넣은 뒤 <code>go run .</code>을 실행한다. 아래 PowerShell 예시는 <strong>새 난수 토큰을 만드는 재현용 명령</strong>이다. 실제 토큰 값은 글에 넣지 않았다.</p>
+          <p><code>s.routes()</code>는 URL과 처리 함수를 연결한다. 읽기와 쓰기에 시간 제한을 뒀고, 저장 폴더가 없으면 <code>os.MkdirAll(dataDir, 0700)</code>으로 만든다. <code>0700</code>과 뒤에 나올 <code>0600</code>은 Unix 계열 권한 표현이다. Windows에서 같은 보호가 되는지는 실제 ACL을 따로 확인해야 한다.</p>
+          <p>로컬에서는 <code>frontier-go-share</code> 폴더에서 업로드 토큰을 설정하고 <code>go run .</code>을 실행한다. 아래는 다시 실행할 때 쓸 수 있는 PowerShell 예시다. 매번 새 난수 토큰을 만들며, 실제 사용한 값은 공개하지 않았다.</p>
           <pre data-lang="powershell"><code class="language-powershell">$bytes = New-Object byte[] 32
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 $rng.GetBytes($bytes)
@@ -113,13 +113,13 @@ go run .</code></pre>
         <section id="ui">
           <p class="article-number">05</p>
           <h2>URL을 나누고 업로드 화면 만들기</h2>
-          <p><code>main.go</code>에서는 <code>http.NewServeMux()</code>로 요청을 나눴다. <code>GET /</code>는 업로드 화면, <code>GET /app.js</code>는 화면의 JavaScript, <code>POST /api/upload</code>는 파일 저장, <code>GET /files/{id}</code>는 다운로드다. <code>HEAD /files/{id}</code>는 파일 내용 없이 헤더만 확인하고, <code>GET /healthz</code>는 서버가 살아 있으면 204를 돌려준다. <code>http.Server</code>의 <code>Handler: s.routes()</code>가 이 묶음을 서버에 연결한다.</p>
+          <p>서버를 켠 다음에는 URL마다 할 일을 나눴다. <code>main.go</code>에서 <code>http.NewServeMux()</code>를 만들고, <code>GET /</code>에는 업로드 화면을, <code>GET /app.js</code>에는 화면에서 쓸 JavaScript를 연결했다. 파일은 <code>POST /api/upload</code>로 보내고, 공유 링크는 <code>GET /files/{id}</code>로 받는다. <code>HEAD /files/{id}</code>는 본문 없이 헤더만 돌려주며, <code>GET /healthz</code>는 204를 돌려준다.</p>
           <pre data-lang="go"><code class="language-go">mux := http.NewServeMux()
 mux.HandleFunc(&quot;GET /&quot;, s.home)
 mux.HandleFunc(&quot;POST /api/upload&quot;, s.upload)
 mux.HandleFunc(&quot;GET /files/{id}&quot;, s.download)
 mux.HandleFunc(&quot;HEAD /files/{id}&quot;, s.download)</code></pre>
-          <p>화면은 <code>ui.go</code>의 <code>homeHTML</code> 문자열에 직접 쓴 HTML과 CSS다. 중앙의 흰 카드 안에 제목, 업로드 토큰 입력칸, 파일 선택칸, 버튼, 결과 영역을 놓았다. CSS는 같은 HTML의 <code>&lt;style&gt;</code> 안에 있다. <code>body</code>에 <code>display: grid; place-items: center</code>를 줘 카드를 가운데 놓고, <code>main</code>에 최대 폭·여백·테두리·그림자를 줬다. 별도 프런트엔드 빌드 명령은 없다. Go의 <code>s.home</code> 함수가 이 HTML을 응답한다.</p>
+          <p>사이트 화면은 <code>ui.go</code>에 썼다. <code>homeHTML</code> 문자열 안의 HTML에 제목, 업로드 토큰 칸, 파일 선택칸, 버튼, 결과 영역을 놓았다. 같은 문자열 안의 CSS로 카드를 가운데 배치하고 폭과 여백을 정했다. 따로 화면을 빌드하거나 배포하는 과정은 없다. 브라우저가 <code>/</code>을 요청하면 Go의 <code>s.home</code>이 이 HTML을 보낸다.</p>
           <pre data-lang="go"><code class="language-go">w.Header().Set(&quot;Content-Type&quot;, &quot;text/html; charset=utf-8&quot;)
 w.Header().Set(&quot;Content-Security-Policy&quot;,
     &quot;default-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;unsafe-inline&#39;; connect-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;&quot;)
@@ -133,7 +133,7 @@ io.WriteString(w, homeHTML)</code></pre>
 &lt;/form&gt;
 &lt;div id=&quot;result&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
 &lt;script src=&quot;/app.js&quot;&gt;&lt;/script&gt;</code></pre>
-          <p>버튼을 누르면 <code>ui.go</code>의 <code>appJS</code>가 일반 폼 제출을 막고 <code>FormData</code>에 파일을 담는다. 그리고 같은 사이트의 <code>/api/upload</code>로 요청을 보낸다. 서버가 <code>{ &quot;url&quot;: &quot;...&quot; }</code>을 돌려주면 화면에 클릭할 수 있는 링크를 만든다. 실제 JavaScript의 핵심 부분은 이렇다.</p>
+          <p>버튼을 누르면 <code>ui.go</code>의 <code>appJS</code>가 파일을 <code>FormData</code>에 담고 <code>/api/upload</code>로 보낸다. 업로드 토큰은 <code>Authorization</code> 헤더에 넣는다. 응답으로 <code>{ &quot;url&quot;: &quot;...&quot; }</code>이 오면 결과 영역에 링크를 만든다.</p>
           <pre data-lang="javascript"><code class="language-javascript">const body = new FormData();
 body.append(&#39;file&#39;, document.getElementById(&#39;file&#39;).files[0]);
 const response = await fetch(&#39;/api/upload&#39;, {
@@ -147,19 +147,19 @@ const link = document.createElement(&#39;a&#39;);
 link.href = url;
 link.textContent = url;
 result.replaceChildren(link);</code></pre>
-          <p>업로드 중에는 버튼을 잠시 비활성화하고, 실패하면 오류 문구를 결과 영역에 보여 준다. 링크는 <code>textContent</code>로 넣어 응답 문자열을 HTML 코드로 해석하지 않게 했다. 파일 선택칸의 <code>accept</code>는 <strong>사용자가 고르기 쉽게 하는 화면 설정</strong>이다. <code>curl</code>로 직접 요청할 수 있으므로 진짜 파일 검사는 서버가 다시 한다. 토큰 칸의 <code>type=&quot;password&quot;</code>도 화면에서 글자를 가리는 역할이고, 인증은 서버의 헤더 검사에서 이뤄진다. 브라우저는 토큰을 로컬 저장소에 남기지 않는다.</p>
-          <p>여기까지 하고서야 화면과 서버가 어떻게 연결되는지 이해했다. 웹에서 버튼을 눌러도, PowerShell에서 <code>curl.exe</code>를 쳐도 <strong>같은 Go API</strong>를 호출한다. 업로드 로직을 화면용과 명령줄용으로 따로 만든 것이 아니다.</p>
+          <p>업로드 중에는 버튼을 비활성화하고, 실패하면 서버가 돌려준 오류 문구를 보여 준다. 링크 주소는 <code>textContent</code>로 넣어 HTML로 실행되지 않게 했다. 파일 선택칸의 <code>accept</code>는 선택 가능한 확장자를 화면에 보여 주는 설정일 뿐이다. <code>curl</code>에서는 이 화면을 거치지 않으므로 확장자와 파일 내용은 서버에서도 검사해야 한다. 토큰 칸의 <code>type=&quot;password&quot;</code>는 입력한 글자를 가리고, 실제 인증은 서버가 헤더를 확인할 때 한다. 이 화면은 토큰을 브라우저의 로컬 저장소에 기록하지 않는다.</p>
+          <p>화면의 버튼과 PowerShell의 <code>curl.exe</code>는 모두 같은 <code>POST /api/upload</code>로 파일을 보낸다. 서버의 업로드 코드를 두 벌 만들 필요는 없었다.</p>
         </section>
         <section id="upload">
           <p class="article-number">06</p>
           <h2>curl로 파일을 보내고 저장하기</h2>
-          <p>다음에는 <code>POST /upload</code>를 만들고 <code>r.FormFile(&quot;file&quot;)</code>로 업로드한 파일을 읽었다. 처음 코드는 파일을 저장하지 않고 <code>io.Copy(io.Discard, file)</code>로 끝까지 읽어 파일명과 바이트 수만 보여 주었다. 응답에 파일명이 보이니 일단 “오, 보였어” 싶었는데, 아직 디스크에는 아무것도 없었다. <strong>요청을 받는 것</strong>과 <strong>서버에 저장하는 것</strong>은 다른 단계였다.</p>
-          <p>PowerShell에서는 <code>curl</code>이 다른 명령의 별칭일 수 있어 <code>curl.exe</code>를 썼다. <code>-F</code>는 파일을 <code>multipart/form-data</code> 형식으로 보낸다. <code>hello.txt</code>에 넣은 <code>hello</code> 뒤에 줄바꿈이 붙어 응답에는 7바이트로 표시됐다.</p>
+          <p>연습 서버에서는 먼저 <code>POST /upload</code>를 만들고 <code>r.FormFile(&quot;file&quot;)</code>로 업로드한 파일을 읽었다. 응답에는 <code>hello.txt</code>, <code>7바이트</code>가 나왔다. 그런데 <code>uploads</code> 폴더에는 파일이 없었다. 코드를 보니 <code>io.Copy(io.Discard, file)</code>로 내용을 읽고 버리고 있었다. 요청을 받는 코드까지 만든 상태였고, 저장하는 코드는 아직 없었던 것이다.</p>
+          <p>PowerShell에서는 <code>curl</code>이 다른 명령의 별칭일 수 있어 <code>curl.exe</code>를 썼다. <code>-F</code>는 파일을 <code>multipart/form-data</code> 형식으로 보낸다. <code>Set-Content</code>로 만든 <code>hello.txt</code>에는 <code>hello</code> 뒤에 줄바꿈이 붙어 7바이트로 표시됐다.</p>
           <pre data-lang="powershell"><code class="language-powershell">Set-Content .\hello.txt &#39;hello&#39;
 curl.exe -F &#39;file=@hello.txt;type=text/plain&#39; http://127.0.0.1:8081/upload</code></pre>
-          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/curl-upload-redacted.png" alt="사용자 경로를 가린 PowerShell 화면: curl.exe로 TXT 파일을 보내고 7바이트 응답 확인" loading="lazy" decoding="async"><figcaption>사용자 경로를 가린 PowerShell 화면: curl.exe로 TXT 파일을 보내고 7바이트 응답 확인</figcaption></figure>
-          <p>그다음에는 연습용 서버에 <code>uploads</code> 디렉터리를 만들고 <code>os.OpenFile</code>과 <code>io.Copy</code>로 실제 파일을 저장했다. 파일명과 크기가 응답에 찍히는 것과 디스크에 파일이 남는 것을 각각 확인했다.</p>
-          <p>최종 서버의 <code>POST /api/upload</code>는 먼저 <code>Authorization: Bearer ...</code>를 읽는다. 서버가 가진 토큰과 길이를 확인하고 <code>subtle.ConstantTimeCompare</code>로 비교한 뒤에야 파일 내용을 처리한다. 요청 전체를 11 MiB로 제한하고 multipart를 파싱한다.</p>
+          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/curl-upload-redacted.png" alt="PowerShell에서 hello.txt를 보내고 파일명과 7바이트 응답을 확인한 화면" loading="lazy" decoding="async"><figcaption>PowerShell에서 hello.txt를 보내고 파일명과 7바이트 응답을 확인한 화면</figcaption></figure>
+          <p>그다음 <code>uploads</code> 디렉터리를 만들고 <code>os.OpenFile</code>과 <code>io.Copy</code>로 파일을 저장했다. 응답에 파일명과 크기가 나온 것과 실제 디렉터리에 파일이 생긴 것은 따로 확인했다.</p>
+          <p>파일 공유 앱의 <code>POST /api/upload</code>에는 업로드 토큰을 추가했다. 서버는 <code>Authorization: Bearer ...</code> 헤더의 토큰을 길이와 함께 확인하고 <code>subtle.ConstantTimeCompare</code>로 비교한다. 그 뒤 요청 전체를 11 MiB로 제한하고 multipart 데이터를 읽는다.</p>
           <pre data-lang="go"><code class="language-go">r.Body = http.MaxBytesReader(w, r.Body, maxRequestSize)
 if err := r.ParseMultipartForm(1 &lt;&lt; 20); err != nil {
     http.Error(w, &quot;invalid or oversized upload&quot;, http.StatusRequestEntityTooLarge)
@@ -168,14 +168,14 @@ if err := r.ParseMultipartForm(1 &lt;&lt; 20); err != nil {
 if r.MultipartForm != nil {
     defer r.MultipartForm.RemoveAll()
 }</code></pre>
-          <p>여기서 <code>1 &lt;&lt; 20</code>은 <code>ParseMultipartForm</code>이 메모리에 보관할 양의 기준이고 파일 크기 상한 자체는 아니다. 요청 전체 상한은 <code>MaxBytesReader</code>, 파일 하나의 상한은 별도 10 MiB 검사로 둔다. <code>file</code> 필드 하나만 허용하고, 추가 폼 값이나 빈 파일도 거부한다. multipart 파싱에 성공해 생긴 임시 파일은 요청이 끝날 때 정리한다. <strong>웹 화면의 <code>FormData</code>와 <code>curl.exe -F</code>가 모두 이 핸들러로 들어온다.</strong></p>
+          <p><code>1 &lt;&lt; 20</code>은 multipart 데이터를 메모리에 보관할 양의 기준이다. 업로드 크기 제한은 <code>MaxBytesReader</code>의 요청 전체 11 MiB와 별도의 파일 10 MiB 검사에서 한다. <code>file</code> 필드 하나만 받고 추가 폼 값이나 빈 파일은 거부한다. 파싱 과정에서 생긴 임시 파일은 요청이 끝나면 정리한다.</p>
         </section>
         <section id="validation">
           <p class="article-number">07</p>
           <h2>확장자·MIME·실제 내용을 함께 검사하기</h2>
-          <p>처음에는 “파일 이름이 <code>.png</code>면 PNG겠지?”라고 생각하기 쉬웠다. 하지만 보내는 사람이 파일명과 요청의 <code>Content-Type</code>을 둘 다 바꿀 수 있다. 그래서 최종 서버에서는 다음 세 값을 비교했다.</p>
+          <p>파일 이름이 <code>.png</code>이고 요청에 <code>image/png</code>라고 적혀 있어도 내용이 PNG라는 보장은 없다. 둘 다 업로드하는 쪽에서 지정할 수 있기 때문이다. 서버에서는 세 가지를 맞춰 봤다.</p>
           <ol><li>파일명의 확장자: 허용 목록에 있는가?</li><li>업로드 요청이 선언한 MIME 타입: 그 확장자에 맞는가?</li><li>파일의 앞부분에서 감지한 MIME 타입: 실제 내용도 맞는가?</li></ol>
-          <p>학습용 서버에서는 TXT와 PNG만 허용했다. 최종 서비스에서는 TXT, PDF, PNG, JPG/JPEG를 허용하고 파일 크기를 10 MiB 이하로 제한했다. 요청 전체에도 상한을 둬 너무 큰 업로드가 파싱 단계부터 들어오지 않게 했다. <code>mime.ParseMediaType</code>을 쓴 이유는 <code>text/plain; charset=utf-8</code>처럼 부가 정보가 붙어도 기본 MIME 타입을 비교하기 위해서다.</p>
+          <p>연습 서버는 TXT와 PNG만 받았다. 파일 공유 앱에서는 TXT, PDF, PNG, JPG/JPEG를 허용하고 파일당 10 MiB까지만 받는다. <code>mime.ParseMediaType</code>으로 <code>text/plain; charset=utf-8</code>처럼 뒤에 정보가 붙은 값에서도 기본 MIME 타입을 꺼내 비교했다.</p>
           <pre data-lang="go"><code class="language-go">ext := strings.ToLower(filepath.Ext(name))
 expected, ok := allowedTypes[ext]
 declared, _, err := mime.ParseMediaType(fh.Header.Get(&quot;Content-Type&quot;))
@@ -183,15 +183,15 @@ declared, _, err := mime.ParseMediaType(fh.Header.Get(&quot;Content-Type&quot;))
 
 detected, _, err := mime.ParseMediaType(http.DetectContentType(head[:n]))
 // 파일 앞부분에서 감지한 MIME도 expected와 비교한다.</code></pre>
-          <p><code>http.DetectContentType</code>은 파일의 처음 최대 512바이트를 참고한다. 이 부분을 읽은 뒤 <code>Seek(0, io.SeekStart)</code>로 위치를 되돌려야 저장할 때 파일 앞부분이 빠지지 않는다.</p>
-          <p>이 검사가 말로만 있는지 직접 확인하고 싶었다. 내용은 일반 텍스트인 <code>fake.png</code>를 만들고 PNG라고 선언해 <strong>공개 주소의</strong> <code>/api/upload</code>에 보냈다. 서버는 <code>415 Unsupported Media Type</code>과 <code>file content does not match extension</code>을 반환했다. 즉 확장자와 선언만 맞춰도 실제 내용이 다르면 저장되지 않는다.</p>
-          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/public-fake-png-rejected-redacted.png" alt="사용자 경로를 가린 공개 주소 응답: 가짜 PNG 업로드가 415로 거부됨" loading="lazy" decoding="async"><figcaption>사용자 경로를 가린 공개 주소 응답: 가짜 PNG 업로드가 415로 거부됨</figcaption></figure>
-          <p>허용하지 않은 <code>.html</code> 확장자를 지정해 같은 공개 주소로 보냈을 때도 <code>415</code>와 <code>file extension not allowed</code>가 나왔다. 다만 이 방식은 <strong>파일 형식을 대략 판별하는 검사</strong>다. PDF나 이미지 안의 모든 악성 내용을 찾아내는 검사는 아니다. 링크를 열었을 때 다운로드를 유도하고 브라우저의 유형 추측을 막기 위해 <code>Content-Disposition: attachment</code>와 <code>X-Content-Type-Options: nosniff</code>도 설정했다.</p>
+          <p><code>http.DetectContentType</code>은 파일의 처음 최대 512바이트로 형식을 추정한다. 이 바이트를 읽고 난 뒤에는 <code>Seek(0, io.SeekStart)</code>로 파일 위치를 처음으로 돌린다. 그러지 않으면 저장할 때 이미 읽은 앞부분이 빠질 수 있다.</p>
+          <p><code>fake.png</code>를 만들되 내용에는 <code>not a png</code>라는 텍스트를 넣었다. <code>curl.exe</code>에서 파일 이름을 PNG로, MIME도 <code>image/png</code>로 지정해 공개 주소의 <code>/api/upload</code>에 보냈다. 응답은 <code>415 Unsupported Media Type</code>, 내용은 <code>file content does not match extension</code>이었다. 확장자와 선언 MIME은 맞았지만 내용 검사에서 걸렸다.</p>
+          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/public-fake-png-rejected-redacted.png" alt="공개 주소에 가짜 PNG를 보냈을 때 415 응답이 나온 화면" loading="lazy" decoding="async"><figcaption>공개 주소에 가짜 PNG를 보냈을 때 415 응답이 나온 화면</figcaption></figure>
+          <p>같은 주소에 <code>.html</code>이라는 파일명을 지정해 보내자 이번에는 <code>415</code>, <code>file extension not allowed</code>가 나왔다. 여기서 확인한 것은 허용 확장자 검사와 파일 앞부분의 형식 검사다. PDF나 이미지 내부의 악성 내용까지 판별하는 기능은 아니다. 다운로드 응답에는 <code>Content-Disposition: attachment</code>와 <code>X-Content-Type-Options: nosniff</code>도 넣었다.</p>
         </section>
         <section id="path">
           <p class="article-number">08</p>
           <h2>원본 파일명을 저장 경로로 쓰지 않기</h2>
-          <p>업로드한 이름을 그대로 저장 경로에 붙이면 <code>../</code> 같은 경로 문자 때문에 예상 밖 위치에 파일이 생길 수 있다. 최종 서버는 원본 이름의 길이와 경로 문자를 먼저 검사한다. 하지만 가장 중요한 것은 <strong>실제 저장 파일명을 원본 이름으로 만들지 않는 것</strong>이다. <code>crypto/rand</code>에서 16바이트를 뽑아 32자리 16진수 ID로 바꾸고, 그 ID만 저장 경로에 쓴다.</p>
+          <p>업로드한 파일명을 그대로 저장 경로에 붙이지 않았다. 파일명에 <code>../</code> 같은 경로 문자가 들어오면 저장 위치가 달라질 수 있어서다. 서버는 원본 이름의 길이와 경로 문자를 검사한다. 실제 저장에는 <code>crypto/rand</code>로 만든 16바이트 난수를 32자리 16진수 ID로 바꿔 사용한다.</p>
           <pre data-lang="go"><code class="language-go">idBytes := make([]byte, 16)
 if _, err := rand.Read(idBytes); err != nil {
     http.Error(w, &quot;server error&quot;, http.StatusInternalServerError)
@@ -204,9 +204,9 @@ out, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)</code></p
           <pre data-lang="text"><code class="language-text">data/
   &lt;ID&gt;         ← 실제 파일 바이트
   &lt;ID&gt;.json    ← {&quot;name&quot;:&quot;hello.txt&quot;,&quot;type&quot;:&quot;text/plain&quot;,&quot;size&quot;:7}</code></pre>
-          <p><code>&lt;ID&gt;</code>는 설명용 자리표시자다. 저장 디렉터리를 웹 정적 파일 경로로 공개하지 않았다. 아래 연습용 서버 화면에서도 <code>hello.txt</code>가 원래 이름 대신 임의 ID로 저장되고 크기가 7바이트인 것을 볼 수 있다.</p>
-          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/random-id-storage-redacted.png" alt="사용자 경로를 가린 저장 결과: 파일이 원본 이름 대신 무작위 ID로 보관됨" loading="lazy" decoding="async"><figcaption>사용자 경로를 가린 저장 결과: 파일이 원본 이름 대신 무작위 ID로 보관됨</figcaption></figure>
-          <p>공개 주소에 <code>/files/not-an-id</code>를 요청했을 때는 <code>404 Not Found</code>가 돌아왔다. 자동 테스트에서는 저장 디렉터리 바깥에 시험 파일을 두고 <code>../outside</code>처럼 경로를 벗어나려는 ID를 직접 전달해도 404가 되는지 확인했다. 공개 주소에서 임의 문자열이 거부되는 것과 코드의 경로 검사가 작동하는 것을 각각 확인한 셈이다.</p>
+          <p><code>&lt;ID&gt;</code>는 설명을 위한 표시다. <code>data</code> 디렉터리를 웹에서 바로 열 수 있는 정적 파일 폴더로 두지 않았다. 연습용 서버에서도 <code>hello.txt</code>가 원래 이름 대신 임의 ID로 저장됐고, 크기는 7바이트였다.</p>
+          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/random-id-storage-redacted.png" alt="업로드한 TXT 파일이 원래 이름 대신 임의 ID로 저장된 화면" loading="lazy" decoding="async"><figcaption>업로드한 TXT 파일이 원래 이름 대신 임의 ID로 저장된 화면</figcaption></figure>
+          <p>공개 주소에서 <code>/files/not-an-id</code>를 요청하자 <code>404 Not Found</code>가 나왔다. 자동 테스트에는 저장 디렉터리 밖에 시험 파일을 두고 <code>../outside</code> 같은 ID를 전달하는 경우도 넣었다. 이 요청 역시 404가 나오는지 검사했다.</p>
         </section>
         <section id="download">
           <p class="article-number">09</p>
@@ -226,42 +226,42 @@ w.Header().Set(&quot;Cache-Control&quot;, &quot;private, no-store&quot;)
 if r.Method != http.MethodHead {
     io.Copy(w, f)
 }</code></pre>
-          <p>실제 코드에는 <code>Content-Length</code> 설정과 파일 열기 오류 처리도 있다. <code>HEAD</code> 요청은 헤더만 보내고 파일 바이트는 보내지 않는다. 학습용 서버에서 처음 다운로드할 때 나는 링크 자리표시자인 <code>복사한_공유_링크</code>를 그대로 <code>curl.exe</code>에 입력했다. 당연히 존재하지 않는 호스트를 찾으려 했고 <code>downloaded.txt</code>도 생성되지 않았다. 서버가 안 되는 줄 알았지만, 먼저 <strong>응답에 나온 진짜 링크를 넣었는지</strong> 봐야 했다.</p>
-          <p>서버가 돌려준 실제 링크로 다시 요청하자 7바이트 파일을 내려받을 수 있었다. 원본 <code>hello.txt</code>와 다운로드한 파일의 SHA-256 해시도 같았다. 최종 서버를 로컬에서 처음부터 끝까지 시험하려면 응답의 URL을 그대로 다음 명령에 이어 쓰면 된다.</p>
+          <p>실제 코드에는 <code>Content-Length</code> 설정과 파일 열기 오류 처리도 있다. <code>HEAD</code> 요청은 헤더만 보낸다. 연습 중 다운로드 명령에는 <code>복사한_공유_링크</code>라는 자리표시자를 그대로 입력한 적이 있다. <code>curl.exe</code>는 존재하지 않는 호스트를 찾으려다 실패했고, 이어서 실행한 <code>Get-Content downloaded.txt</code>도 파일이 없다는 오류를 냈다. 명령의 자리표시자를 실제 공유 URL로 바꿔야 했다.</p>
+          <p>실제 링크로 다시 요청한 로컬 검증에서는 7바이트 파일을 내려받았고, 원본 <code>hello.txt</code>와 내려받은 파일의 SHA-256 해시가 같았다. 파일 공유 앱을 로컬에서 다시 시험할 때는 응답의 URL을 다음 명령에 그대로 넣으면 된다.</p>
           <pre data-lang="powershell"><code class="language-powershell">$base = &#39;http://127.0.0.1:8080&#39;
 $upload = curl.exe -sS -H &quot;Authorization: Bearer $env:UPLOAD_TOKEN&quot; -F &#39;file=@hello.txt;type=text/plain&#39; &quot;$base/api/upload&quot; | ConvertFrom-Json
 $upload.url
 curl.exe --fail-with-body -L -o .\downloaded.txt &quot;$($upload.url)&quot;
 Get-FileHash .\hello.txt -Algorithm SHA256
 Get-FileHash .\downloaded.txt -Algorithm SHA256</code></pre>
-          <p>최종 서비스에서는 저장된 메타데이터의 원래 파일명을 다운로드 이름으로 제시한다. 하지만 실제 디스크 파일명은 계속 난수 ID다. <strong>저장 경로, 사용자에게 보이는 다운로드 이름, 공유 URL</strong>을 따로 다뤄야 한다는 점이 이 과정에서 가장 중요하게 느껴졌다.</p>
+          <p>다운로드할 때 브라우저에 제시하는 이름은 메타데이터에 기록한 원래 파일명이다. 서버 디스크에 저장된 이름은 계속 난수 ID이고, 공유 URL에도 그 ID만 들어간다. 이 세 값을 분리해 둬서 원본 파일명이 서버 경로가 되지 않는다.</p>
         </section>
         <section id="public">
           <p class="article-number">10</p>
           <h2>웹 화면과 임시 공개 주소에서 확인한 것</h2>
-          <p>로컬에서 <code>127.0.0.1</code>로 되는 것과 외부에서 되는 것은 다른 문제였다. 내가 만든 최종 사이트에는 브라우저 업로드 화면과 <code>POST /api/upload</code> API가 함께 있고, 둘 다 같은 서버 검사를 거친다. 업로드에는 서버가 설정한 토큰이 필요하다. 반면 링크를 받은 사람은 토큰 없이 파일을 내려받을 수 있다. 그래서 민감한 파일은 올리지 않아야 한다.</p>
+          <p>로컬 주소인 <code>127.0.0.1</code>로 업로드가 되는 것까지 확인했다. 이제 다른 사람이 접속할 수 있는 주소가 필요했다. 이 앱은 브라우저의 업로드 버튼과 <code>curl.exe</code>가 같은 <code>POST /api/upload</code>를 사용한다. 업로드할 때는 토큰이 필요하지만, 공유 링크를 아는 사람은 토큰 없이 내려받을 수 있다. 테스트에는 <code>hello.txt</code>와 가짜 PNG처럼 공개해도 되는 파일을 사용했다.</p>
           <pre data-lang="powershell"><code class="language-powershell">$base = &#39;https://preference-virtual-marketplace-retain.trycloudflare.com&#39;
 $upload = curl.exe -sS -H &quot;Authorization: Bearer $env:UPLOAD_TOKEN&quot; -F &#39;file=@hello.txt;type=text/plain&#39; &quot;$base/api/upload&quot; | ConvertFrom-Json
 curl.exe --fail-with-body -L -o .\downloaded.txt &quot;$($upload.url)&quot;</code></pre>
-          <p>위 예시를 재현하려면 서버에 설정한 것과 같은 업로드 토큰을 PowerShell의 <code>$env:UPLOAD_TOKEN</code>에 넣어야 한다. 실제 토큰 값은 글이나 스크린샷에 적지 않았다.</p>
-          <p>외부 접속을 시험하려고 먼저 Go 서버를 켜 두고, 다른 터미널에서 Cloudflare Quick Tunnel을 연결했다.</p>
+          <p>이 명령을 실행할 때는 서버에 설정한 업로드 토큰과 같은 값을 PowerShell의 <code>$env:UPLOAD_TOKEN</code>에 넣어야 한다. 토큰 값은 글이나 사진에 넣지 않았다.</p>
+          <p>Go 서버를 켜 둔 상태에서 다른 터미널로 Cloudflare Quick Tunnel을 실행했다.</p>
           <pre data-lang="powershell"><code class="language-powershell">cloudflared tunnel --url http://127.0.0.1:8080</code></pre>
-          <p>터널이 발급한 <code>https://...trycloudflare.com</code> 주소를 <code>PUBLIC_BASE_URL</code>로 넣고 <strong>Go 서버를 다시 시작해야</strong> 업로드 응답의 공유 링크도 공개 주소로 나온다. 접속 흐름은 <strong>외부 브라우저 → 임시 HTTPS 주소 → 내 PC의 터널 프로세스 → Go 서버 8080 포트</strong>다.</p>
-          <p><a href="https://preference-virtual-marketplace-retain.trycloudflare.com/" target="_blank" rel="noreferrer">2026년 12월 4일 테스트에 사용한 임시 주소</a>에서 내가 만든 파일 선택 화면과 공유 링크가 보였다. 같은 공개 주소에 <code>curl.exe</code>로 가짜 PNG를 보내면 415, 허용하지 않은 <code>.html</code> 확장자를 보내면 415, 잘못된 다운로드 ID를 요청하면 404가 나왔다. 정상 TXT 업로드에서도 공유 링크를 받았다. 되는 사례와 막히는 사례를 둘 다 확인하니 화면만 보고 “잘 된다”고 말하는 것보다 확실했다.</p>
-          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/web-ui-redacted.png" alt="개인 파일명이 보이던 브라우저 팝업을 제거한 웹 업로드 화면과 임시 공유 링크" loading="lazy" decoding="async"><figcaption>개인 파일명이 보이던 브라우저 팝업을 제거한 웹 업로드 화면과 임시 공유 링크</figcaption></figure>
+          <p>터널에서 받은 <code>https://...trycloudflare.com</code> 주소를 <code>PUBLIC_BASE_URL</code>로 설정하고 Go 서버를 다시 시작했다. 이 값을 바꾸지 않으면 업로드는 되더라도 응답 링크가 <code>localhost</code>를 가리킨다. 외부 요청은 임시 HTTPS 주소에서 터널 프로세스를 거쳐 내 PC의 8080 포트로 전달된다.</p>
+          <p><a href="https://preference-virtual-marketplace-retain.trycloudflare.com/" target="_blank" rel="noreferrer">2026년 12월 4일 시험에 사용한 임시 주소</a>에서 파일 선택 화면을 열고 공유 링크를 받았다. 같은 주소에 <code>curl.exe</code>로 가짜 PNG와 <code>.html</code> 파일명을 보내자 각각 415가 나왔고, 잘못된 다운로드 ID에는 404가 나왔다. 정상 TXT 업로드에서는 <code>/files/</code> 주소가 담긴 응답을 받았다.</p>
+          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/web-ui-redacted.png" alt="브라우저에서 파일을 선택하고 임시 공개 주소의 공유 링크를 받은 화면" loading="lazy" decoding="async"><figcaption>브라우저에서 파일을 선택하고 임시 공개 주소의 공유 링크를 받은 화면</figcaption></figure>
           <p><code>go test ./...</code>와 <code>go vet ./...</code>도 통과했다. 자동 테스트는 정상 업로드·다운로드, 잘못된 토큰, 확장자·MIME·내용 불일치, 빈 파일, 크기 초과, 잘못된 ID, 경로 이탈 시도를 다룬다.</p>
-          <aside class="article-note"><strong>현재 배포 상태</strong><p>위 <code>trycloudflare.com</code> 주소는 PC와 Go 서버, 터널 프로세스가 켜져 있을 때만 동작하는 임시 주소다. 공개 HTTPS 주소를 통해 요청이 도착하는 것은 확인했지만, 휴대전화 데이터망 같은 독립된 외부 네트워크에서의 확인과 영속 저장 공간이 있는 서버 배포는 남았다. <code>Dockerfile</code>과 <code>Caddyfile.example</code>은 상시 배포를 위한 예시로 준비했을 뿐, 지금 운영 중인 서버라는 뜻은 아니다. 미션 제출용 글에는 지속적으로 접속 가능한 서버를 마련한 뒤 최종 주소와 외부 네트워크에서 확인한 결과를 업데이트해야 한다.</p></aside>
+          <aside class="article-note"><strong>현재 배포 상태</strong><p>이 <code>trycloudflare.com</code> 주소는 내 PC에서 Go 서버와 터널이 켜져 있을 때만 동작한다. 공개 HTTPS 주소로 요청이 도착하는 것까지 확인했다. 휴대전화 데이터망 같은 독립된 외부 네트워크에서 접속하는 시험과, PC를 꺼도 동작하는 서버 배포는 아직 하지 못했다. <code>Dockerfile</code>과 <code>Caddyfile.example</code>은 배포를 준비하며 넣은 예시 파일이다. 상시 운영 서버가 생기면 실제 주소와 외부 접속 결과를 이 글에 추가할 예정이다.</p></aside>
         </section>
         <section id="blog">
           <p class="article-number">11</p>
           <h2>이 블로그 글을 올린 곳</h2>
-          <p>지금 읽고 있는 블로그는 파일 공유 앱과 별개의 GitHub Pages 정적 사이트다. 글은 <code>content/frontier-go-file-share.md</code>에 Markdown으로 쓰고, 블로그의 <code>tools/build-blog.mjs</code>로 <code>posts/frontier-go-file-share.html</code>을 생성해 게시했다. 그래서 블로그는 Go 서버나 터널이 꺼져도 읽을 수 있다. 반대로 이 글이 보인다고 파일 업로드 사이트가 항상 동작하는 것은 아니다. 이번에 가장 헷갈리기 쉬웠던 두 주소의 차이다.</p>
+          <p>이 글은 GitHub Pages에 올렸다. <code>content/frontier-go-file-share.md</code>에 글을 쓰고 <code>tools/build-blog.mjs</code>로 <code>posts/frontier-go-file-share.html</code>을 만든 뒤 게시했다. 블로그는 정적 파일이라 Go 서버나 터널이 꺼져 있어도 읽을 수 있다. 파일 업로드 화면은 위의 임시 주소에서만 열린다.</p>
         </section>
         <section id="lessons">
           <p class="article-number">12</p>
-          <h2>이번에 배운 점</h2>
-          <p>처음엔 “파일 업로드 사이트”가 업로드 버튼 하나면 끝날 줄 알았다. 만들어 보니 버튼은 시작일 뿐이었다. HTML이 파일을 고르게 하고, JavaScript가 요청을 만들고, Go 핸들러가 토큰과 파일을 검사하고, 디스크에 안전한 이름으로 저장하고, 다른 핸들러가 다시 내보낸다. 이제 각 부분이 어느 파일에 있는지 설명할 수 있다. 터미널의 성공 문구만 볼 게 아니라 실제 저장 파일과 내려받은 파일도 확인해야 한다는 점도 배웠다.</p>
-          <p>특히 <code>accept=&quot;.png&quot;</code> 같은 화면 설정과 서버의 검증은 역할이 다르다는 점이 남았다. 화면에서 안 보이게 해도 <code>curl</code>로 직접 요청할 수 있으니 서버가 끝까지 검사해야 한다. 반대로 서버만 만들어 두고 화면을 연결하지 않으면 웹에서 쓸 수 있는 사이트가 되지 않는다. 다음 단계는 임시 터널을 지속 가능한 배포 환경으로 옮기고, 독립된 외부 네트워크에서 다시 확인한 주소를 이 글에 남기는 것이다.</p>
+          <h2>지금까지 확인한 것</h2>
+          <p>처음 업로드 요청의 응답에는 <code>hello.txt</code>, <code>7바이트</code>가 찍혔다. 하지만 그때 파일은 저장되지 않았다. <code>io.Discard</code>를 쓰던 코드를 저장 코드로 바꾸고, 디렉터리에 파일이 생기는 것까지 확인해야 했다. 다운로드도 마찬가지였다. <code>curl.exe</code> 명령이 실패했을 때는 서버보다 먼저 입력한 URL부터 확인했다.</p>
+          <p>화면의 파일 선택칸에서 허용 형식만 보이게 해도 <code>curl.exe</code>로는 다른 파일을 보낼 수 있다. 그래서 서버가 확장자, 선언 MIME, 실제 내용, 크기, 저장 경로를 확인하게 했다. 가짜 PNG의 415와 잘못된 ID의 404는 공개 주소에서도 확인했다. 아직 남은 일은 PC가 꺼져도 열리는 서버를 마련하고 다른 네트워크에서 실제로 접속해 보는 것이다.</p>
         </section>
         <section id="references">
           <p class="article-number">13</p>
