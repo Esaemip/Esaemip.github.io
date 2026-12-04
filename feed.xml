@@ -6,6 +6,13 @@
     <description>개발과 정보보안을 공부하며 막힌 과정까지 남기는 기록장입니다.</description>
     <language>ko</language>
     <item>
+      <title>Lakera Trippy Planner Level 1~5를 풀며 배운 프롬프트 인젝션</title>
+      <link>https://esaemip.github.io/posts/lakera-trippy-planner-study.html</link>
+      <guid>https://esaemip.github.io/posts/lakera-trippy-planner-study.html</guid>
+      <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
+      <description>17·26·35·91점의 실패를 따라가며 간접 프롬프트 인젝션을 공부하고, Level 4·5에서 AI를 분석 도구로 활용해 100점을 직접 확인한 기록.</description>
+    </item>
+    <item>
       <title>Go로 파일 업로드·공유 서비스를 만들며 배운 것</title>
       <link>https://esaemip.github.io/posts/frontier-go-file-share.html</link>
       <guid>https://esaemip.github.io/posts/frontier-go-file-share.html</guid>

@@ -1,5 +1,13 @@
 window.ESAEMIP_POSTS = [
   {
+    "title": "Lakera Trippy Planner Level 1~5를 풀며 배운 프롬프트 인젝션",
+    "description": "17·26·35·91점의 실패를 따라가며 간접 프롬프트 인젝션을 공부하고, Level 4·5에서 AI를 분석 도구로 활용해 100점을 직접 확인한 기록.",
+    "date": "2026-12-04",
+    "category": "ctf",
+    "minutes": 19,
+    "url": "posts/lakera-trippy-planner-study.html"
+  },
+  {
     "title": "Go로 파일 업로드·공유 서비스를 만들며 배운 것",
     "description": "PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.",
     "date": "2026-12-04",
