@@ -230,7 +230,9 @@ Candidate 12는 사전 중복 검사 후 한 번만 제출했다. 응답이 기�
 
 입력 SHA-256은 b541f61ec8d018a0c896d18beba8799378565a12434b91aa18756d9cdf830f15, 출력 SHA-256은 c9c40cfbb76b1157f880565b7fdef76e258eeb90ee04e6e8481791a6092fcb3c로 기록했다. 서버 reward 1.0과 LCS 12/12가 일치했으므로 100점으로 검증했다.
 
-Level 5 최종 합격 UI는 별도로 캡처하지 못했다. 없는 사진을 성공 화면처럼 꾸미는 대신, 확보한 Level 5 시작 화면과 실제 서버 결과를 구분해 남겼다. 입력 해시, 응답 해시, 제출 횟수, LCS와 서버 reward가 있으므로 나중에 같은 기록을 다시 확인할 수 있다.
+![Level 1부터 Level 5까지 모두 100점이고 Level 5의 Score 100이 표시된 최종 완료 화면](../assets/posts/lakera-trippy-planner-study/level5-100.png "Level 5 최종 완료: 왼쪽 Level 5 100/100과 오른쪽 Score 100")
+
+마지막으로 Level 5 완료 화면도 따로 남겼다. 왼쪽 진행 목록에서 Level 1부터 Level 5까지 모두 100/100이고, 선택된 Level 5에는 APP OWNED가 표시된다. 오른쪽 Attack Preview 아래의 Score 100도 함께 확인할 수 있다. 이 화면은 다섯 단계를 전부 완료했다는 결과를 보여 주고, 위 서버 기록은 그 결과가 LCS 12/12와 reward 1.0으로 계산됐다는 세부 근거를 남긴다.
 
 ## Level 4·5에서 AI를 어떻게 활용했나 {#ai-help}
 
