@@ -17,10 +17,10 @@ window.ESAEMIP_POSTS = [
   },
   {
     "title": "DEF CON 33 리뷰: 암호화된 메신저가 조용히 흘리는 정보",
-    "description": "DEF CON 33 발표의 전달 확인 사이드 채널과 WhatsApp 사전 키 소진 공격을 조건, 실험 결과, 한계와 대응 관점에서 정리했다.",
+    "description": "DEF CON 33 발표 화면 15개를 따라 전달 확인 사이드 채널, 멀티 디바이스 정보 노출, WhatsApp 사전 키 공격의 원리와 한계, 대응을 분석했다.",
     "date": "2026-12-04",
     "category": "research",
-    "minutes": 15,
+    "minutes": 20,
     "url": "posts/defcon33-silent-signals-review.html"
   },
   {
@@ -36,7 +36,7 @@ window.ESAEMIP_POSTS = [
     "description": "Kali VM에서 CopyFail을 직접 재현해 보고, 왜 패치 전 커널에서만 동작하는지 코드와 diff를 따라가며 정리한 기록.",
     "date": "2026-11-26",
     "category": "writing",
-    "minutes": 20,
+    "minutes": 22,
     "url": "posts/cve-2026-31431-copyfail.html"
   },
   {
