@@ -17,10 +17,10 @@ window.ESAEMIP_POSTS = [
   },
   {
     "title": "DEF CON 33 리뷰: 암호화된 메신저가 조용히 흘리는 정보",
-    "description": "WhatsApp과 Signal의 전달 확인, WhatsApp의 일회용 사전 키를 이용한 공격을 보며 종단간 암호화의 보호 범위를 다시 생각했다.",
+    "description": "DEF CON 33 발표의 전달 확인 사이드 채널과 WhatsApp 사전 키 소진 공격을 조건, 실험 결과, 한계와 대응 관점에서 정리했다.",
     "date": "2026-12-04",
     "category": "research",
-    "minutes": 8,
+    "minutes": 15,
     "url": "posts/defcon33-silent-signals-review.html"
   },
   {
