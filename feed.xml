@@ -10,7 +10,7 @@
       <link>https://esaemip.github.io/posts/frontier-go-file-share.html</link>
       <guid>https://esaemip.github.io/posts/frontier-go-file-share.html</guid>
       <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
-      <description>작은 Go 웹 서버에서 출발해 파일 형식과 저장 경로를 검증하고, 웹과 curl로 공유 링크를 시험한 과정.</description>
+      <description>PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.</description>
     </item>
     <item>
       <title>DEF CON 33 리뷰: 암호화된 메신저가 조용히 흘리는 정보</title>

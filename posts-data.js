@@ -1,10 +1,10 @@
 window.ESAEMIP_POSTS = [
   {
     "title": "Go로 파일 업로드·공유 서비스를 만들며 배운 것",
-    "description": "작은 Go 웹 서버에서 출발해 파일 형식과 저장 경로를 검증하고, 웹과 curl로 공유 링크를 시험한 과정.",
+    "description": "PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.",
     "date": "2026-12-04",
     "category": "development",
-    "minutes": 10,
+    "minutes": 20,
     "url": "posts/frontier-go-file-share.html"
   },
   {
