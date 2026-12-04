@@ -12,7 +12,7 @@ window.ESAEMIP_POSTS = [
     "description": "PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.",
     "date": "2026-12-04",
     "category": "development",
-    "minutes": 19,
+    "minutes": 18,
     "url": "posts/frontier-go-file-share.html"
   },
   {

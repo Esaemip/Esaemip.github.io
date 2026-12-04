@@ -224,11 +224,7 @@ curl.exe --fail-with-body -L -o .\downloaded.txt "$($upload.url)"
 `go test ./...`와 `go vet ./...`도 통과했다. 자동 테스트는 정상 업로드·다운로드, 잘못된 토큰, 확장자·MIME·내용 불일치, 빈 파일, 크기 초과, 잘못된 ID, 경로 이탈 시도를 다룬다.
 
 > [!NOTE] 현재 배포 상태
-> 이 `trycloudflare.com` 주소는 내 PC에서 Go 서버와 터널이 켜져 있을 때만 동작한다. 공개 HTTPS 주소로 요청이 도착하는 것까지 확인했다. 휴대전화 데이터로 접속해 보는 건 아직 못 했다. PC를 꺼도 동작하는 서버도 아직 배포하지 않았다. `Dockerfile`과 `Caddyfile.example`은 상시 배포를 준비하며 넣은 예시 파일이다.
-
-## 이 블로그 글을 올린 곳 {#blog}
-
-이 글은 GitHub Pages에 올렸다. `content/frontier-go-file-share.md`에 글을 쓰고 `tools/build-blog.mjs`로 `posts/frontier-go-file-share.html`을 만든 뒤 게시했다. 블로그는 정적 파일이라 Go 서버나 터널이 꺼져 있어도 읽을 수 있다. 업로드 화면은 로컬 주소에서도 열었고, 외부에서는 당시 터널이 준 임시 주소로 접속했다.
+> 지금 보고 있는 블로그와 내가 만든 파일 공유 사이트는 서로 별개다. 블로그는 GitHub Pages에 올려 두었기 때문에 계속 볼 수 있지만, 파일 공유 사이트는 내 컴퓨터의 Go 서버와 Cloudflare Tunnel이 켜져 있을 때만 접속할 수 있다. 글에 나온 `trycloudflare.com` 공유 주소는 당시 테스트에 사용한 임시 주소라 지금은 열리지 않을 수 있다. 휴대전화 데이터로 접속하는 테스트는 아직 못 했고, PC를 꺼도 동작하는 상시 서버도 아직 배포하지 않았다. `Dockerfile`과 `Caddyfile.example`은 다음 배포를 위해 남겨 둔 예시 파일이다.
 
 ## 지금까지 확인한 것 {#lessons}
 
