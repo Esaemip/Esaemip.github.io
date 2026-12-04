@@ -12,13 +12,13 @@ cover: ../assets/posts/frontier-go-file-share/web-ui-redacted.png
 
 처음에는 `func main()`을 PowerShell 창에 그대로 입력했다. 화면에는 `'(' 뒤에 식이 와야 합니다` 같은 오류가 줄줄이 떴다. Go 코드를 입력할 곳이 아니었다. 코드는 `main.go` 파일에 저장하고, PowerShell에서는 그 파일을 실행하는 `go run .`을 입력해야 했다. 파일 공유 사이트를 만들기 전에 터미널과 소스 파일의 차이부터 익혔다.
 
-미션은 Go로 파일 업로드와 공유 기능을 만들고, 웹 화면과 `curl`에서 모두 사용해 보는 것이었다. 파일을 안전한 경로에 저장하고, 확장자와 MIME 타입을 검사하고, 외부에서 열 수 있는 공유 링크도 만들어야 했다. 이 글에는 연습용 서버에서 시작해 화면과 업로드 API를 연결하고, 임시 공개 주소로 시험한 과정을 적었다.
+미션은 Go로 파일 업로드와 공유 기능을 만들고, 웹 화면과 `curl`에서 모두 사용해 보는 것이었다. 파일을 안전한 경로에 저장하고, 확장자와 MIME 타입을 검사하고, 외부에서 열 수 있는 공유 링크도 만들어야 했다. 처음에는 연습 서버로 요청을 받아 보고, 그다음 업로드 화면과 API를 붙여 공개 주소에서 시험했다.
 
-폴더가 둘이라 먼저 구분해 둔다. `go-web-practice`는 `127.0.0.1:8081`에서 요청을 받아 보는 연습용 서버다. `frontier-go-share`는 업로드 화면과 공유 링크까지 붙인 파일 공유 앱이다. 아래 터미널 사진 중에는 연습 서버 화면이 있고, 공개 주소에서 받은 415·404 응답은 파일 공유 앱의 결과다. 코드 초안을 만드는 데 AI 도움을 받았다. 나는 이해되지 않는 부분을 다시 물어보고, 명령을 실행해 응답과 저장 파일을 확인했다. 사진에 보이던 개인 경로 등은 가렸다.
+작업 폴더는 두 개였다. `go-web-practice`는 `127.0.0.1:8081`에서 요청을 받아 보는 연습 서버다. `frontier-go-share`는 업로드 화면과 공유 링크까지 붙인 파일 공유 앱이다. 스크린샷 속 8081 포트는 연습 서버이고, 공개 주소에서 나온 415·404는 파일 공유 앱의 결과다. 코드 초안을 짤 때 AI 도움도 받았다. 이해되지 않는 부분은 다시 묻고, 직접 명령을 실행해 응답과 저장 파일을 확인했다. 사진에 보이던 개인 경로 등은 가렸다.
 
 ## 첫 단계: HTTP 요청을 눈으로 보기 {#http}
 
-Go 표준 라이브러리 `net/http`에서 `HandleFunc`로 함수를 등록하면, 브라우저 요청이 들어올 때 그 함수가 실행된다. 처음에는 복잡한 화면을 만들지 않고 요청의 경로와 메서드만 출력했다. 서버를 실행한 창은 요청을 기다리게 두고, 새 PowerShell 탭이나 브라우저에서 접속했다.
+Go 표준 라이브러리 `net/http`에서 `HandleFunc`로 함수를 등록하면, 브라우저 요청이 들어올 때 그 함수가 실행된다. 처음에는 복잡한 화면을 만들지 않고 요청의 경로와 메서드만 출력했다. 서버를 실행한 PowerShell 창은 그대로 두고, 새 탭이나 브라우저에서 접속했다.
 
 ![연습용 Go 서버에서 HandleFunc로 요청 경로와 메서드를 출력하는 코드](../assets/posts/frontier-go-file-share/practice-http-handler.png "처음 만든 서버 코드. 요청의 경로와 방식을 그대로 출력했다.")
 
@@ -40,7 +40,7 @@ Go 표준 라이브러리 `net/http`에서 `HandleFunc`로 함수를 등록하�
 | `main_test.go` | `httptest`로 정상 요청과 거부 요청 검사 |
 | `Dockerfile`, `Caddyfile.example` | 나중에 상시 서버로 옮길 때 참고할 배포 예시 |
 
-파일을 올린 뒤 다시 받기까지의 경로는 다음과 같다.
+파일이 오가는 순서는 이랬다.
 
 ```text
 브라우저 또는 curl
@@ -50,7 +50,7 @@ Go 표준 라이브러리 `net/http`에서 `HandleFunc`로 함수를 등록하�
   → GET /files/<ID> : 저장한 파일을 첨부 파일로 내려줌
 ```
 
-공개 주소로 시험할 때는 Cloudflare Quick Tunnel이 외부 요청을 내 PC의 Go 서버에 전달한다. 이 글이 올라간 GitHub Pages는 별도다. 블로그는 Go 서버가 꺼져도 열리지만, 임시 파일 공유 주소는 서버와 터널이 켜져 있어야 동작한다.
+공개 주소로 시험할 때는 Cloudflare Quick Tunnel이 외부 요청을 내 PC의 Go 서버에 전달한다. 블로그는 GitHub Pages에 따로 올렸다. 그래서 Go 서버가 꺼져도 이 글은 읽을 수 있지만, 임시 파일 공유 주소는 서버와 터널이 켜져 있어야 동작한다.
 
 ## Go 서버를 실제로 켠 순서 {#server}
 
@@ -109,13 +109,11 @@ mux.HandleFunc("GET /files/{id}", s.download)
 mux.HandleFunc("HEAD /files/{id}", s.download)
 ```
 
-사이트 화면은 `ui.go`에 썼다. `homeHTML` 문자열 안의 HTML에 제목, 업로드 토큰 칸, 파일 선택칸, 버튼, 결과 영역을 놓았다. 같은 문자열 안의 CSS로 카드를 가운데 배치하고 폭과 여백을 정했다. 따로 화면을 빌드하거나 배포하는 과정은 없다. 브라우저가 `/`을 요청하면 Go의 `s.home`이 이 HTML을 보낸다.
+사이트 화면은 `ui.go`에 넣었다. `homeHTML` 문자열에 토큰 입력칸, 파일 선택칸, 업로드 버튼과 결과 영역을 만들고, CSS로 카드 폭과 여백을 잡았다. 브라우저가 `/`을 요청하면 Go의 `s.home`이 이 HTML을 보낸다. HTML 응답에는 `Content-Type: text/html`과 같은 서버의 스크립트만 허용하는 CSP 헤더를 넣었다. 프런트엔드를 따로 빌드할 필요는 없었다.
 
-화면에는 업로드 토큰을 넣는 비밀번호 입력칸, 파일 선택칸, 업로드 버튼, 결과 링크가 나타날 영역을 놓았다. `s.home`은 HTML을 보낼 때 `Content-Type: text/html`을 지정하고, 스크립트는 같은 서버에서만 읽도록 CSP 헤더를 설정한다.
+버튼을 누르면 `appJS`가 선택한 파일을 `FormData`의 `file` 필드에 담아 `POST /api/upload`로 보낸다. 토큰은 `Authorization` 헤더에 넣었다. 업로드 중에는 버튼을 비활성화하고, 실패하면 서버가 돌려준 오류 문구를 보여 준다. 성공하면 JSON 응답의 `url`을 링크로 표시한다. 이때 주소를 `textContent`에 넣어 HTML로 실행되지 않게 했다.
 
-버튼을 누르면 `ui.go`의 `appJS`가 파일을 `FormData`에 담고 `/api/upload`로 보낸다. 업로드 토큰은 `Authorization` 헤더에 넣는다. 응답으로 `{ "url": "..." }`이 오면 결과 영역에 링크를 만든다.
-
-`appJS`는 `FormData`의 `file` 필드에 선택한 파일을 넣고 `fetch`로 전송한다. 업로드 중에는 버튼을 비활성화하고, 실패하면 서버가 돌려준 오류 문구를 보여 준다. 성공하면 JSON의 `url`로 링크 요소를 만들고 주소를 `textContent`에 넣어 HTML로 실행되지 않게 했다. 파일 선택칸의 `accept`는 선택 가능한 확장자를 화면에 보여 주는 설정일 뿐이다. `curl`에서는 이 화면을 거치지 않으므로 확장자와 파일 내용은 서버에서도 검사해야 한다. 토큰 칸의 `type="password"`는 입력한 글자를 가리고, 실제 인증은 서버가 헤더를 확인할 때 한다. 이 화면은 토큰을 브라우저의 로컬 저장소에 기록하지 않는다.
+파일 선택칸의 `accept`는 선택 가능한 확장자를 화면에 보여 주는 설정일 뿐이다. `curl`에서는 이 화면을 거치지 않으므로 확장자와 파일 내용은 서버에서도 검사해야 한다. 토큰 칸의 `type="password"`는 입력한 글자를 가리고, 실제 인증은 서버가 헤더를 확인할 때 한다. 이 화면은 토큰을 브라우저의 로컬 저장소에 기록하지 않는다.
 
 화면의 버튼과 PowerShell의 `curl.exe`는 모두 같은 `POST /api/upload`로 파일을 보낸다. 서버의 업로드 코드를 두 벌 만들 필요는 없었다.
 
@@ -136,9 +134,7 @@ curl.exe -F 'file=@hello.txt;type=text/plain' http://127.0.0.1:8081/upload
 
 그다음 `uploads` 디렉터리를 만들고 `os.OpenFile`과 `io.Copy`로 파일을 저장했다. 응답에 파일명과 크기가 나온 것과 실제 디렉터리에 파일이 생긴 것은 따로 확인했다.
 
-파일 공유 앱의 `POST /api/upload`에는 업로드 토큰을 추가했다. 서버는 `Authorization: Bearer ...` 헤더의 토큰을 길이와 함께 확인하고 `subtle.ConstantTimeCompare`로 비교한다. 그 뒤 요청 전체를 11 MiB로 제한하고 multipart 데이터를 읽는다.
-
-`http.MaxBytesReader`가 요청 전체를 11 MiB로 제한하고 `ParseMultipartForm(1 << 20)`이 폼을 읽는다. `1 << 20`은 multipart 데이터를 메모리에 보관할 양의 기준이다. 실제 업로드 크기는 별도의 파일 10 MiB 검사에서도 확인한다. `file` 필드 하나만 받고 추가 폼 값이나 빈 파일은 거부한다. 파싱 과정에서 생긴 임시 파일은 요청이 끝나면 `RemoveAll`로 정리한다.
+파일 공유 앱의 `POST /api/upload`에는 업로드 토큰을 추가했다. 서버는 `Authorization: Bearer ...` 헤더의 토큰을 길이와 함께 확인하고 `subtle.ConstantTimeCompare`로 비교한다. 요청 전체는 `http.MaxBytesReader`로 11 MiB까지 받고, `ParseMultipartForm(1 << 20)`으로 폼을 읽는다. `1 << 20`은 multipart 데이터를 메모리에 보관할 양의 기준이다. 파일 자체는 10 MiB를 넘지 않는지 따로 확인한다. `file` 필드 하나만 받고 추가 폼 값이나 빈 파일은 거부한다. 파싱 과정에서 생긴 임시 파일은 요청이 끝나면 `RemoveAll`로 정리한다.
 
 ## 확장자·MIME·실제 내용을 함께 검사하기 {#validation}
 
@@ -160,7 +156,7 @@ curl.exe -F 'file=@hello.txt;type=text/plain' http://127.0.0.1:8081/upload
 
 ![공개 주소에 가짜 PNG를 보냈을 때 415 응답이 나온 화면](../assets/posts/frontier-go-file-share/public-fake-png-rejected-redacted.png)
 
-같은 주소에 `.html`이라는 파일명을 지정해 보내자 이번에는 `415`, `file extension not allowed`가 나왔다. 여기서 확인한 것은 허용 확장자 검사와 파일 앞부분의 형식 검사다. PDF나 이미지 내부의 악성 내용까지 판별하는 기능은 아니다. 다운로드 응답에는 `Content-Disposition: attachment`와 `X-Content-Type-Options: nosniff`도 넣었다.
+같은 주소에 `.html`이라는 파일명을 지정해 보내자 이번에는 `415`, `file extension not allowed`가 나왔다. 이 테스트로 확장자와 파일 앞부분을 거르는 것까지 확인했다. PDF나 이미지 안의 악성 내용까지 걸러내는 검사는 아직 없다.
 
 ## 원본 파일명을 저장 경로로 쓰지 않기 {#path}
 
@@ -184,9 +180,11 @@ data/
 
 저장에 성공하면 서버가 `201 Created`와 `{"url":"..."}` JSON을 돌려준다. 링크는 `PUBLIC_BASE_URL + "/files/" + id`로 만든다. 다운로드 핸들러는 ID가 `^[a-f0-9]{32}$` 형식인지 먼저 확인한다. 맞지 않거나 파일이 없으면 404다. 맞으면 `<ID>.json`에서 원래 이름·MIME·크기를 읽고 `<ID>` 파일을 연다.
 
-응답에는 메타데이터의 MIME으로 `Content-Type`을 설정하고, 원래 이름을 `Content-Disposition: attachment`에 넣었다. `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`, `Content-Length`도 설정한다. `HEAD` 요청은 헤더만 보낸다. 연습 중 다운로드 명령에는 `복사한_공유_링크`라는 자리표시자를 그대로 입력한 적이 있다. `curl.exe`는 존재하지 않는 호스트를 찾으려다 실패했고, 이어서 실행한 `Get-Content downloaded.txt`도 파일이 없다는 오류를 냈다. 명령의 자리표시자를 실제 공유 URL로 바꿔야 했다.
+응답에는 메타데이터의 MIME으로 `Content-Type`을 설정하고, 원래 이름을 `Content-Disposition: attachment`에 넣었다. `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`, `Content-Length`도 설정한다. `HEAD` 요청은 헤더만 보낸다.
 
-실제 링크로 다시 요청한 로컬 검증에서는 7바이트 파일을 내려받았고, 원본 `hello.txt`와 내려받은 파일의 SHA-256 해시가 같았다. 파일 공유 앱을 로컬에서 다시 시험할 때는 응답의 URL을 다음 명령에 그대로 넣으면 된다.
+다운로드를 처음 시도할 때는 `복사한_공유_링크`라는 자리표시자를 실제 URL로 바꾸지 않고 실행했다. `curl.exe`는 존재하지 않는 호스트를 찾으려다 실패했고, 이어서 실행한 `Get-Content downloaded.txt`도 파일이 없어 실패했다. 먼저 명령에 넣은 주소부터 고쳐야 했다.
+
+로컬에서 실제 공유 링크를 넣고 다시 내려받으니 7바이트 파일이 저장됐다. 원본 `hello.txt`와 내려받은 파일의 SHA-256 해시도 같았다. 파일 공유 앱을 다시 시험할 때는 응답의 URL을 다음 명령에 그대로 넣으면 된다.
 
 ```powershell
 $base = 'http://127.0.0.1:8080'
@@ -201,17 +199,7 @@ Get-FileHash .\downloaded.txt -Algorithm SHA256
 
 ## 웹 화면과 임시 공개 주소에서 확인한 것 {#public}
 
-로컬 주소인 `127.0.0.1`로 업로드가 되는 것까지 확인했다. 이제 다른 사람이 접속할 수 있는 주소가 필요했다. 이 앱은 브라우저의 업로드 버튼과 `curl.exe`가 같은 `POST /api/upload`를 사용한다. 업로드할 때는 토큰이 필요하지만, 공유 링크를 아는 사람은 토큰 없이 내려받을 수 있다. 테스트에는 `hello.txt`와 가짜 PNG처럼 공개해도 되는 파일을 사용했다.
-
-```powershell
-$base = 'https://preference-virtual-marketplace-retain.trycloudflare.com'
-$upload = curl.exe -sS -H "Authorization: Bearer $env:UPLOAD_TOKEN" -F 'file=@hello.txt;type=text/plain' "$base/api/upload" | ConvertFrom-Json
-curl.exe --fail-with-body -L -o .\downloaded.txt "$($upload.url)"
-```
-
-이 명령을 실행할 때는 서버에 설정한 업로드 토큰과 같은 값을 PowerShell의 `$env:UPLOAD_TOKEN`에 넣어야 한다. 토큰 값은 글이나 사진에 넣지 않았다.
-
-Go 서버를 켜 둔 상태에서 다른 터미널로 Cloudflare Quick Tunnel을 실행했다.
+로컬 주소인 `127.0.0.1`에서 업로드가 되는 것까지 확인했다. 다른 사람이 접속할 수 있게 Go 서버를 켜 둔 채 새 터미널에서 Cloudflare Quick Tunnel을 실행했다.
 
 ```powershell
 cloudflared tunnel --url http://127.0.0.1:8080
@@ -219,18 +207,28 @@ cloudflared tunnel --url http://127.0.0.1:8080
 
 터널에서 받은 `https://...trycloudflare.com` 주소를 `PUBLIC_BASE_URL`로 설정하고 Go 서버를 다시 시작했다. 이 값을 바꾸지 않으면 업로드는 되더라도 응답 링크가 `localhost`를 가리킨다. 외부 요청은 임시 HTTPS 주소에서 터널 프로세스를 거쳐 내 PC의 8080 포트로 전달된다.
 
-[2026년 12월 4일 시험에 사용한 임시 주소](https://preference-virtual-marketplace-retain.trycloudflare.com/)에서 파일 선택 화면을 열고 공유 링크를 받았다. 같은 주소에 `curl.exe`로 가짜 PNG와 `.html` 파일명을 보내자 각각 415가 나왔고, 잘못된 다운로드 ID에는 404가 나왔다. 정상 TXT 업로드에서는 `/files/` 주소가 담긴 응답을 받았다.
+그때 받은 [임시 주소](https://preference-virtual-marketplace-retain.trycloudflare.com/)를 브라우저에서 열고 `hello.txt`를 올렸다. 업로드 버튼 아래에 공유 링크가 떴다. 브라우저의 버튼과 `curl.exe`는 같은 `POST /api/upload`를 쓴다. 파일을 올릴 때는 토큰이 필요하지만, 공유 링크를 아는 사람은 토큰 없이 내려받을 수 있다. 테스트에는 `hello.txt`와 가짜 PNG처럼 공개해도 되는 파일만 사용했다.
+
+PowerShell에서도 이렇게 시험했다. `$base`는 당시 받은 주소이므로 다시 따라 할 때는 새 터널 주소로 바꿔야 한다.
+
+```powershell
+$base = 'https://preference-virtual-marketplace-retain.trycloudflare.com'
+$upload = curl.exe -sS -H "Authorization: Bearer $env:UPLOAD_TOKEN" -F 'file=@hello.txt;type=text/plain' "$base/api/upload" | ConvertFrom-Json
+curl.exe --fail-with-body -L -o .\downloaded.txt "$($upload.url)"
+```
+
+이 명령을 실행할 때는 서버에 설정한 업로드 토큰과 같은 값을 PowerShell의 `$env:UPLOAD_TOKEN`에 넣어야 한다. 토큰 값은 글이나 사진에 넣지 않았다. 같은 공개 주소로 가짜 PNG와 `.html` 파일명을 보내자 각각 415가 나왔고, 없는 파일 ID를 요청하자 404가 나왔다.
 
 ![브라우저에서 파일을 선택하고 임시 공개 주소의 공유 링크를 받은 화면](../assets/posts/frontier-go-file-share/web-ui-redacted.png)
 
 `go test ./...`와 `go vet ./...`도 통과했다. 자동 테스트는 정상 업로드·다운로드, 잘못된 토큰, 확장자·MIME·내용 불일치, 빈 파일, 크기 초과, 잘못된 ID, 경로 이탈 시도를 다룬다.
 
 > [!NOTE] 현재 배포 상태
-> 이 `trycloudflare.com` 주소는 내 PC에서 Go 서버와 터널이 켜져 있을 때만 동작한다. 공개 HTTPS 주소로 요청이 도착하는 것까지 확인했다. 휴대전화 데이터망 같은 독립된 외부 네트워크에서 접속하는 시험과, PC를 꺼도 동작하는 서버 배포는 아직 하지 못했다. `Dockerfile`과 `Caddyfile.example`은 배포를 준비하며 넣은 예시 파일이다. 상시 운영 서버가 생기면 실제 주소와 외부 접속 결과를 이 글에 추가할 예정이다.
+> 이 `trycloudflare.com` 주소는 내 PC에서 Go 서버와 터널이 켜져 있을 때만 동작한다. 공개 HTTPS 주소로 요청이 도착하는 것까지 확인했다. 휴대전화 데이터로 접속해 보는 건 아직 못 했다. PC를 꺼도 동작하는 서버도 아직 배포하지 않았다. `Dockerfile`과 `Caddyfile.example`은 상시 배포를 준비하며 넣은 예시 파일이다.
 
 ## 이 블로그 글을 올린 곳 {#blog}
 
-이 글은 GitHub Pages에 올렸다. `content/frontier-go-file-share.md`에 글을 쓰고 `tools/build-blog.mjs`로 `posts/frontier-go-file-share.html`을 만든 뒤 게시했다. 블로그는 정적 파일이라 Go 서버나 터널이 꺼져 있어도 읽을 수 있다. 파일 업로드 화면은 위의 임시 주소에서만 열린다.
+이 글은 GitHub Pages에 올렸다. `content/frontier-go-file-share.md`에 글을 쓰고 `tools/build-blog.mjs`로 `posts/frontier-go-file-share.html`을 만든 뒤 게시했다. 블로그는 정적 파일이라 Go 서버나 터널이 꺼져 있어도 읽을 수 있다. 업로드 화면은 로컬 주소에서도 열었고, 외부에서는 당시 터널이 준 임시 주소로 접속했다.
 
 ## 지금까지 확인한 것 {#lessons}
 
