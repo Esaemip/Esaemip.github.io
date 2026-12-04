@@ -13,6 +13,13 @@
       <description>WhatsApp과 Signal의 전달 확인, WhatsApp의 일회용 사전 키를 이용한 공격을 보며 종단간 암호화의 보호 범위를 다시 생각했다.</description>
     </item>
     <item>
+      <title>공개된 교수 프로필을 유료로 제공해도 될까: 대법원 2014다235080 판례 분석</title>
+      <link>https://esaemip.github.io/posts/privacy-law-public-profile-case.html</link>
+      <guid>https://esaemip.github.io/posts/privacy-law-public-profile-case.html</guid>
+      <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
+      <description>공개된 교수 프로필의 유료 제공을 다룬 대법원 2014다235080 판결을 원심과 비교하고 현행 개인정보 보호법까지 살펴본 기록.</description>
+    </item>
+    <item>
       <title>CopyFail(CVE-2026-31431) 분석: AF_ALG AEAD의 in-place 처리와 Linux LPE</title>
       <link>https://esaemip.github.io/posts/cve-2026-31431-copyfail.html</link>
       <guid>https://esaemip.github.io/posts/cve-2026-31431-copyfail.html</guid>

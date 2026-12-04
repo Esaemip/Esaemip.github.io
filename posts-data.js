@@ -8,6 +8,14 @@ window.ESAEMIP_POSTS = [
     "url": "posts/defcon33-silent-signals-review.html"
   },
   {
+    "title": "공개된 교수 프로필을 유료로 제공해도 될까: 대법원 2014다235080 판례 분석",
+    "description": "공개된 교수 프로필의 유료 제공을 다룬 대법원 2014다235080 판결을 원심과 비교하고 현행 개인정보 보호법까지 살펴본 기록.",
+    "date": "2026-12-04",
+    "category": "writing",
+    "minutes": 9,
+    "url": "posts/privacy-law-public-profile-case.html"
+  },
+  {
     "title": "CopyFail(CVE-2026-31431) 분석: AF_ALG AEAD의 in-place 처리와 Linux LPE",
     "description": "Kali VM에서 CopyFail을 직접 재현해 보고, 왜 패치 전 커널에서만 동작하는지 코드와 diff를 따라가며 정리한 기록.",
     "date": "2026-11-26",
