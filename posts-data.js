@@ -1,5 +1,13 @@
 window.ESAEMIP_POSTS = [
   {
+    "title": "DEF CON 33 리뷰: 암호화된 메신저가 조용히 흘리는 정보",
+    "description": "WhatsApp과 Signal의 전달 확인, WhatsApp의 일회용 사전 키를 이용한 공격을 보며 종단간 암호화의 보호 범위를 다시 생각했다.",
+    "date": "2026-12-04",
+    "category": "research",
+    "minutes": 7,
+    "url": "posts/defcon33-silent-signals-review.html"
+  },
+  {
     "title": "CopyFail(CVE-2026-31431) 분석: AF_ALG AEAD의 in-place 처리와 Linux LPE",
     "description": "Kali VM에서 CopyFail을 직접 재현해 보고, 왜 패치 전 커널에서만 동작하는지 코드와 diff를 따라가며 정리한 기록.",
     "date": "2026-11-26",

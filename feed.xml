@@ -6,6 +6,13 @@
     <description>개발과 정보보안을 공부하며 막힌 과정까지 남기는 기록장입니다.</description>
     <language>ko</language>
     <item>
+      <title>DEF CON 33 리뷰: 암호화된 메신저가 조용히 흘리는 정보</title>
+      <link>https://esaemip.github.io/posts/defcon33-silent-signals-review.html</link>
+      <guid>https://esaemip.github.io/posts/defcon33-silent-signals-review.html</guid>
+      <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
+      <description>WhatsApp과 Signal의 전달 확인, WhatsApp의 일회용 사전 키를 이용한 공격을 보며 종단간 암호화의 보호 범위를 다시 생각했다.</description>
+    </item>
+    <item>
       <title>CopyFail(CVE-2026-31431) 분석: AF_ALG AEAD의 in-place 처리와 Linux LPE</title>
       <link>https://esaemip.github.io/posts/cve-2026-31431-copyfail.html</link>
       <guid>https://esaemip.github.io/posts/cve-2026-31431-copyfail.html</guid>
