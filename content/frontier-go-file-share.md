@@ -205,10 +205,6 @@ Get-FileHash .\downloaded.txt -Algorithm SHA256
 
 > [!TIP] 평가용 접속 정보
 > 파일 공유 사이트: [https://premium-sake-blacks-bryan.trycloudflare.com/](https://premium-sake-blacks-bryan.trycloudflare.com/)
->
-> 업로드 토큰: 평가 담당자에게 별도 제출
->
-> 과제 확인을 위해 주소는 글에 공개하고 토큰은 평가 담당자에게 별도로 전달했다. 파일을 올릴 때는 토큰이 필요하고, 만들어진 공유 링크로 내려받을 때는 토큰이 필요하지 않다. Go 서버와 Cloudflare Tunnel을 켜 둔 동안에만 접속할 수 있으며, 평가가 끝나면 서버와 터널을 내려 토큰도 함께 폐기한다.
 
 로컬 주소인 `127.0.0.1`에서 업로드가 되는 것까지 확인했다. 다른 사람이 접속할 수 있게 Go 서버를 켜 둔 채 새 터미널에서 Cloudflare Quick Tunnel을 실행했다.
 
