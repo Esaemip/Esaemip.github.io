@@ -20,6 +20,8 @@ cover: ../assets/posts/frontier-go-file-share/web-ui-redacted.png
 
 Go 표준 라이브러리 `net/http`에서 `HandleFunc`로 함수를 등록하면, 브라우저 요청이 들어올 때 그 함수가 실행된다. 처음에는 복잡한 화면을 만들지 않고 요청의 경로와 메서드만 출력했다. 서버를 실행한 창은 요청을 기다리게 두고, 새 PowerShell 탭이나 브라우저에서 접속했다.
 
+![연습용 Go 서버에서 HandleFunc로 요청 경로와 메서드를 출력하는 코드](../assets/posts/frontier-go-file-share/practice-http-handler.png "처음 만든 서버 코드. 요청의 경로와 방식을 그대로 출력했다.")
+
 브라우저에서 `http://127.0.0.1:8081/hello`를 열었다. 화면에는 `경로: /hello`, `방식: GET`이 나왔다. 주소창의 `/hello`가 `r.URL.Path`로 들어오고, 브라우저가 보낸 요청 방식은 `r.Method`로 확인할 수 있었다.
 
 ![로컬 Go 서버에서 /hello 경로와 GET 메서드를 확인한 화면](../assets/posts/frontier-go-file-share/http-route.png)
@@ -109,50 +111,19 @@ mux.HandleFunc("HEAD /files/{id}", s.download)
 
 사이트 화면은 `ui.go`에 썼다. `homeHTML` 문자열 안의 HTML에 제목, 업로드 토큰 칸, 파일 선택칸, 버튼, 결과 영역을 놓았다. 같은 문자열 안의 CSS로 카드를 가운데 배치하고 폭과 여백을 정했다. 따로 화면을 빌드하거나 배포하는 과정은 없다. 브라우저가 `/`을 요청하면 Go의 `s.home`이 이 HTML을 보낸다.
 
-```go
-w.Header().Set("Content-Type", "text/html; charset=utf-8")
-w.Header().Set("Content-Security-Policy",
-    "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'")
-io.WriteString(w, homeHTML)
-```
-
-```html
-<form id="upload-form">
-  <label for="token">업로드 토큰</label>
-  <input id="token" type="password" autocomplete="off" required>
-  <label for="file">파일</label>
-  <input id="file" type="file" accept=".txt,.pdf,.png,.jpg,.jpeg" required>
-  <button type="submit">업로드하고 링크 만들기</button>
-</form>
-<div id="result" role="status" aria-live="polite"></div>
-<script src="/app.js"></script>
-```
+화면에는 업로드 토큰을 넣는 비밀번호 입력칸, 파일 선택칸, 업로드 버튼, 결과 링크가 나타날 영역을 놓았다. `s.home`은 HTML을 보낼 때 `Content-Type: text/html`을 지정하고, 스크립트는 같은 서버에서만 읽도록 CSP 헤더를 설정한다.
 
 버튼을 누르면 `ui.go`의 `appJS`가 파일을 `FormData`에 담고 `/api/upload`로 보낸다. 업로드 토큰은 `Authorization` 헤더에 넣는다. 응답으로 `{ "url": "..." }`이 오면 결과 영역에 링크를 만든다.
 
-```javascript
-const body = new FormData();
-body.append('file', document.getElementById('file').files[0]);
-const response = await fetch('/api/upload', {
-  method: 'POST',
-  headers: { Authorization: 'Bearer ' + document.getElementById('token').value },
-  body
-});
-if (!response.ok) throw new Error((await response.text()).trim());
-const { url } = await response.json();
-const link = document.createElement('a');
-link.href = url;
-link.textContent = url;
-result.replaceChildren(link);
-```
-
-업로드 중에는 버튼을 비활성화하고, 실패하면 서버가 돌려준 오류 문구를 보여 준다. 링크 주소는 `textContent`로 넣어 HTML로 실행되지 않게 했다. 파일 선택칸의 `accept`는 선택 가능한 확장자를 화면에 보여 주는 설정일 뿐이다. `curl`에서는 이 화면을 거치지 않으므로 확장자와 파일 내용은 서버에서도 검사해야 한다. 토큰 칸의 `type="password"`는 입력한 글자를 가리고, 실제 인증은 서버가 헤더를 확인할 때 한다. 이 화면은 토큰을 브라우저의 로컬 저장소에 기록하지 않는다.
+`appJS`는 `FormData`의 `file` 필드에 선택한 파일을 넣고 `fetch`로 전송한다. 업로드 중에는 버튼을 비활성화하고, 실패하면 서버가 돌려준 오류 문구를 보여 준다. 성공하면 JSON의 `url`로 링크 요소를 만들고 주소를 `textContent`에 넣어 HTML로 실행되지 않게 했다. 파일 선택칸의 `accept`는 선택 가능한 확장자를 화면에 보여 주는 설정일 뿐이다. `curl`에서는 이 화면을 거치지 않으므로 확장자와 파일 내용은 서버에서도 검사해야 한다. 토큰 칸의 `type="password"`는 입력한 글자를 가리고, 실제 인증은 서버가 헤더를 확인할 때 한다. 이 화면은 토큰을 브라우저의 로컬 저장소에 기록하지 않는다.
 
 화면의 버튼과 PowerShell의 `curl.exe`는 모두 같은 `POST /api/upload`로 파일을 보낸다. 서버의 업로드 코드를 두 벌 만들 필요는 없었다.
 
 ## curl로 파일을 보내고 저장하기 {#upload}
 
 연습 서버에서는 먼저 `POST /upload`를 만들고 `r.FormFile("file")`로 업로드한 파일을 읽었다. 응답에는 `hello.txt`, `7바이트`가 나왔다. 그런데 `uploads` 폴더에는 파일이 없었다. 코드를 보니 `io.Copy(io.Discard, file)`로 내용을 읽고 버리고 있었다. 요청을 받는 코드까지 만든 상태였고, 저장하는 코드는 아직 없었던 것이다.
+
+![연습용 Go 서버에서 POST 업로드 요청을 받고 파일 내용을 버리던 코드](../assets/posts/frontier-go-file-share/practice-first-upload.png "처음 만든 업로드 처리. 파일명과 크기는 읽었지만 저장은 하지 않았다.")
 
 PowerShell에서는 `curl`이 다른 명령의 별칭일 수 있어 `curl.exe`를 썼다. `-F`는 파일을 `multipart/form-data` 형식으로 보낸다. `Set-Content`로 만든 `hello.txt`에는 `hello` 뒤에 줄바꿈이 붙어 7바이트로 표시됐다.
 
@@ -167,18 +138,7 @@ curl.exe -F 'file=@hello.txt;type=text/plain' http://127.0.0.1:8081/upload
 
 파일 공유 앱의 `POST /api/upload`에는 업로드 토큰을 추가했다. 서버는 `Authorization: Bearer ...` 헤더의 토큰을 길이와 함께 확인하고 `subtle.ConstantTimeCompare`로 비교한다. 그 뒤 요청 전체를 11 MiB로 제한하고 multipart 데이터를 읽는다.
 
-```go
-r.Body = http.MaxBytesReader(w, r.Body, maxRequestSize)
-if err := r.ParseMultipartForm(1 << 20); err != nil {
-    http.Error(w, "invalid or oversized upload", http.StatusRequestEntityTooLarge)
-    return
-}
-if r.MultipartForm != nil {
-    defer r.MultipartForm.RemoveAll()
-}
-```
-
-`1 << 20`은 multipart 데이터를 메모리에 보관할 양의 기준이다. 업로드 크기 제한은 `MaxBytesReader`의 요청 전체 11 MiB와 별도의 파일 10 MiB 검사에서 한다. `file` 필드 하나만 받고 추가 폼 값이나 빈 파일은 거부한다. 파싱 과정에서 생긴 임시 파일은 요청이 끝나면 정리한다.
+`http.MaxBytesReader`가 요청 전체를 11 MiB로 제한하고 `ParseMultipartForm(1 << 20)`이 폼을 읽는다. `1 << 20`은 multipart 데이터를 메모리에 보관할 양의 기준이다. 실제 업로드 크기는 별도의 파일 10 MiB 검사에서도 확인한다. `file` 필드 하나만 받고 추가 폼 값이나 빈 파일은 거부한다. 파싱 과정에서 생긴 임시 파일은 요청이 끝나면 `RemoveAll`로 정리한다.
 
 ## 확장자·MIME·실제 내용을 함께 검사하기 {#validation}
 
@@ -190,17 +150,11 @@ if r.MultipartForm != nil {
 
 연습 서버는 TXT와 PNG만 받았다. 파일 공유 앱에서는 TXT, PDF, PNG, JPG/JPEG를 허용하고 파일당 10 MiB까지만 받는다. `mime.ParseMediaType`으로 `text/plain; charset=utf-8`처럼 뒤에 정보가 붙은 값에서도 기본 MIME 타입을 꺼내 비교했다.
 
-```go
-ext := strings.ToLower(filepath.Ext(name))
-expected, ok := allowedTypes[ext]
-declared, _, err := mime.ParseMediaType(fh.Header.Get("Content-Type"))
-// 허용 확장자가 아니거나 선언한 MIME이 다르면 거부한다.
-
-detected, _, err := mime.ParseMediaType(http.DetectContentType(head[:n]))
-// 파일 앞부분에서 감지한 MIME도 expected와 비교한다.
-```
+![연습용 업로드 서버에서 허용 확장자와 요청의 MIME 타입을 비교하는 코드](../assets/posts/frontier-go-file-share/practice-mime-declared.png "TXT·PNG 확장자와 요청에 적힌 MIME 타입을 먼저 비교했다.")
 
 `http.DetectContentType`은 파일의 처음 최대 512바이트로 형식을 추정한다. 이 바이트를 읽고 난 뒤에는 `Seek(0, io.SeekStart)`로 파일 위치를 처음으로 돌린다. 그러지 않으면 저장할 때 이미 읽은 앞부분이 빠질 수 있다.
+
+![연습용 업로드 서버에서 파일 앞부분의 MIME 타입을 검사하고 Seek로 읽기 위치를 되돌리는 코드](../assets/posts/frontier-go-file-share/practice-mime-check.png "연습 서버의 중간 코드. TXT·PNG를 검사하고, 읽은 위치를 다시 처음으로 돌렸다.")
 
 `fake.png`를 만들되 내용에는 `not a png`라는 텍스트를 넣었다. `curl.exe`에서 파일 이름을 PNG로, MIME도 `image/png`로 지정해 공개 주소의 `/api/upload`에 보냈다. 응답은 `415 Unsupported Media Type`, 내용은 `file content does not match extension`이었다. 확장자와 선언 MIME은 맞았지만 내용 검사에서 걸렸다.
 
@@ -212,18 +166,7 @@ detected, _, err := mime.ParseMediaType(http.DetectContentType(head[:n]))
 
 업로드한 파일명을 그대로 저장 경로에 붙이지 않았다. 파일명에 `../` 같은 경로 문자가 들어오면 저장 위치가 달라질 수 있어서다. 서버는 원본 이름의 길이와 경로 문자를 검사한다. 실제 저장에는 `crypto/rand`로 만든 16바이트 난수를 32자리 16진수 ID로 바꿔 사용한다.
 
-```go
-idBytes := make([]byte, 16)
-if _, err := rand.Read(idBytes); err != nil {
-    http.Error(w, "server error", http.StatusInternalServerError)
-    return
-}
-id := hex.EncodeToString(idBytes)
-path := filepath.Join(s.dataDir, id)
-out, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
-```
-
-`O_EXCL`은 같은 이름의 파일이 이미 있으면 덮어쓰지 않게 한다. 파일 내용은 `io.Copy(out, io.LimitReader(in, maxFileSize+1))`로 복사하고 실제로 복사한 바이트 수가 기대한 크기와 같은지 확인한다. 실패하면 부분 파일을 제거한다. 저장에 성공하면 `<ID>.json`에 원래 이름, MIME, 크기를 기록한다.
+`filepath.Join`으로 저장 폴더와 ID를 합치고, `os.OpenFile`의 `O_EXCL`로 같은 이름의 파일이 이미 있으면 덮어쓰지 않게 했다. 파일 내용은 `io.Copy(out, io.LimitReader(in, maxFileSize+1))`로 복사하고 실제로 복사한 바이트 수가 기대한 크기와 같은지 확인한다. 실패하면 부분 파일을 제거한다. 저장에 성공하면 `<ID>.json`에 원래 이름, MIME, 크기를 기록한다.
 
 ```text
 data/
@@ -241,24 +184,7 @@ data/
 
 저장에 성공하면 서버가 `201 Created`와 `{"url":"..."}` JSON을 돌려준다. 링크는 `PUBLIC_BASE_URL + "/files/" + id`로 만든다. 다운로드 핸들러는 ID가 `^[a-f0-9]{32}$` 형식인지 먼저 확인한다. 맞지 않거나 파일이 없으면 404다. 맞으면 `<ID>.json`에서 원래 이름·MIME·크기를 읽고 `<ID>` 파일을 연다.
 
-```go
-id := r.PathValue("id")
-if !validID.MatchString(id) {
-    http.NotFound(w, r)
-    return
-}
-// 메타데이터와 파일을 읽은 뒤
-w.Header().Set("Content-Type", meta.Type)
-w.Header().Set("Content-Disposition",
-    mime.FormatMediaType("attachment", map[string]string{"filename": meta.Name}))
-w.Header().Set("X-Content-Type-Options", "nosniff")
-w.Header().Set("Cache-Control", "private, no-store")
-if r.Method != http.MethodHead {
-    io.Copy(w, f)
-}
-```
-
-실제 코드에는 `Content-Length` 설정과 파일 열기 오류 처리도 있다. `HEAD` 요청은 헤더만 보낸다. 연습 중 다운로드 명령에는 `복사한_공유_링크`라는 자리표시자를 그대로 입력한 적이 있다. `curl.exe`는 존재하지 않는 호스트를 찾으려다 실패했고, 이어서 실행한 `Get-Content downloaded.txt`도 파일이 없다는 오류를 냈다. 명령의 자리표시자를 실제 공유 URL로 바꿔야 했다.
+응답에는 메타데이터의 MIME으로 `Content-Type`을 설정하고, 원래 이름을 `Content-Disposition: attachment`에 넣었다. `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`, `Content-Length`도 설정한다. `HEAD` 요청은 헤더만 보낸다. 연습 중 다운로드 명령에는 `복사한_공유_링크`라는 자리표시자를 그대로 입력한 적이 있다. `curl.exe`는 존재하지 않는 호스트를 찾으려다 실패했고, 이어서 실행한 `Get-Content downloaded.txt`도 파일이 없다는 오류를 냈다. 명령의 자리표시자를 실제 공유 URL로 바꿔야 했다.
 
 실제 링크로 다시 요청한 로컬 검증에서는 7바이트 파일을 내려받았고, 원본 `hello.txt`와 내려받은 파일의 SHA-256 해시가 같았다. 파일 공유 앱을 로컬에서 다시 시험할 때는 응답의 URL을 다음 명령에 그대로 넣으면 된다.
 
