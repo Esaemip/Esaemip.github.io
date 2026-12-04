@@ -3,7 +3,7 @@ title: Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링�
 slug: frontier-go-file-share
 category: development
 date: 2026-12-04
-description: PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.
+description: 로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.
 label: Frontier Mission
 cover: ../assets/posts/frontier-go-file-share/web-ui-redacted.png
 ---
@@ -158,6 +158,8 @@ curl.exe -F 'file=@hello.txt;type=text/plain' http://127.0.0.1:8081/upload
 
 같은 주소에 `.html`이라는 파일명을 지정해 보내자 이번에는 `415`, `file extension not allowed`가 나왔다. 이 테스트로 확장자와 파일 앞부분을 거르는 것까지 확인했다. PDF나 이미지 안의 악성 내용까지 걸러내는 검사는 아직 없다.
 
+![공개 주소에 허용하지 않은 HTML 확장자를 보내자 415 응답이 나온 화면](../assets/posts/frontier-go-file-share/public-extension-rejected-redacted.png "허용 목록에 없는 HTML 확장자를 서버가 415로 거부했다.")
+
 ## 원본 파일명을 저장 경로로 쓰지 않기 {#path}
 
 업로드한 파일명을 그대로 저장 경로에 붙이지 않았다. 파일명에 `../` 같은 경로 문자가 들어오면 저장 위치가 달라질 수 있어서다. 서버는 원본 이름의 길이와 경로 문자를 검사한다. 실제 저장에는 `crypto/rand`로 만든 16바이트 난수를 32자리 16진수 ID로 바꿔 사용한다.
@@ -175,6 +177,8 @@ data/
 ![업로드한 TXT 파일이 원래 이름 대신 임의 ID로 저장된 화면](../assets/posts/frontier-go-file-share/random-id-storage-redacted.png)
 
 공개 주소에서 `/files/not-an-id`를 요청하자 `404 Not Found`가 나왔다. 자동 테스트에는 저장 디렉터리 밖에 시험 파일을 두고 `../outside` 같은 ID를 전달하는 경우도 넣었다. 이 요청 역시 404가 나오는지 검사했다.
+
+![공개 주소에서 형식에 맞지 않는 파일 ID를 요청하자 404 응답이 나온 화면](../assets/posts/frontier-go-file-share/public-not-found-redacted.png "형식에 맞지 않는 파일 ID를 요청하자 404가 반환됐다.")
 
 ## 공유 링크로 내려받고 오류를 고치기 {#download}
 

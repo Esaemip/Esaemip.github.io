@@ -9,10 +9,10 @@ window.ESAEMIP_POSTS = [
   },
   {
     "title": "Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링크까지",
-    "description": "PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.",
+    "description": "로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.",
     "date": "2026-12-04",
     "category": "development",
-    "minutes": 18,
+    "minutes": 19,
     "url": "posts/frontier-go-file-share.html"
   },
   {

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "posts/frontier-go-file-share.html"
+        ],
+        "createdAt": "2026-12-04T14:26:39.393Z",
+        "reason": "detector false positive: table cells provide 10-15px inset padding inside the wrapper"
+      }
+    ]
+  }
+}

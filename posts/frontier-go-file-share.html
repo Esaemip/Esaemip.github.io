@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.">
+  <meta name="description" content="로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.">
   <meta name="theme-color" content="#f3f6f2">
   <link rel="canonical" href="https://esaemip.github.io/posts/frontier-go-file-share.html">
   <meta property="og:site_name" content="Esaemip">
   <meta property="og:title" content="Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링크까지">
-  <meta property="og:description" content="PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.">
+  <meta property="og:description" content="로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://esaemip.github.io/posts/frontier-go-file-share.html">
   <meta property="og:image" content="https://esaemip.github.io/assets/posts/frontier-go-file-share/web-ui-redacted.png">
@@ -34,8 +34,8 @@
       <header class="post-header">
         <p class="post-category">01 · 개발</p>
         <h1>Go 파일 공유 사이트 만들기: 터미널 오류부터 공개 링크까지</h1>
-        <p class="post-lead">PowerShell에 Go 코드를 잘못 입력한 날부터 업로드 화면, Go 서버, 공개 공유 링크를 연결하기까지의 기록.</p>
-        <div class="post-meta"><time datetime="2026-12-04">2026. 12. 04.</time><span>약 18분</span><span>Frontier Mission</span></div>
+        <p class="post-lead">로컬 HTTP 서버에 업로드·검증·저장·다운로드를 붙이고, Cloudflare Tunnel로 공개 링크까지 확인한 기록.</p>
+        <div class="post-meta"><time datetime="2026-12-04">2026. 12. 04.</time><span>약 19분</span><span>Frontier Mission</span></div>
       </header>
       <nav class="post-toc" aria-label="이 글의 순서">
         <span>이 글에서</span>
@@ -148,6 +148,7 @@ curl.exe -F &#39;file=@hello.txt;type=text/plain&#39; http://127.0.0.1:8081/uplo
           <p><code>fake.png</code>를 만들되 내용에는 <code>not a png</code>라는 텍스트를 넣었다. <code>curl.exe</code>에서 파일 이름을 PNG로, MIME도 <code>image/png</code>로 지정해 공개 주소의 <code>/api/upload</code>에 보냈다. 응답은 <code>415 Unsupported Media Type</code>, 내용은 <code>file content does not match extension</code>이었다. 확장자와 선언 MIME은 맞았지만 내용 검사에서 걸렸다.</p>
           <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/public-fake-png-rejected-redacted.png" alt="공개 주소에 가짜 PNG를 보냈을 때 415 응답이 나온 화면" loading="lazy" decoding="async"><figcaption>공개 주소에 가짜 PNG를 보냈을 때 415 응답이 나온 화면</figcaption></figure>
           <p>같은 주소에 <code>.html</code>이라는 파일명을 지정해 보내자 이번에는 <code>415</code>, <code>file extension not allowed</code>가 나왔다. 이 테스트로 확장자와 파일 앞부분을 거르는 것까지 확인했다. PDF나 이미지 안의 악성 내용까지 걸러내는 검사는 아직 없다.</p>
+          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/public-extension-rejected-redacted.png" alt="공개 주소에 허용하지 않은 HTML 확장자를 보내자 415 응답이 나온 화면" loading="lazy" decoding="async"><figcaption>허용 목록에 없는 HTML 확장자를 서버가 415로 거부했다.</figcaption></figure>
         </section>
         <section id="path">
           <p class="article-number">08</p>
@@ -160,6 +161,7 @@ curl.exe -F &#39;file=@hello.txt;type=text/plain&#39; http://127.0.0.1:8081/uplo
           <p><code>&lt;ID&gt;</code>는 설명을 위한 표시다. <code>data</code> 디렉터리를 웹에서 바로 열 수 있는 정적 파일 폴더로 두지 않았다. 연습용 서버에서도 <code>hello.txt</code>가 원래 이름 대신 임의 ID로 저장됐고, 크기는 7바이트였다.</p>
           <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/random-id-storage-redacted.png" alt="업로드한 TXT 파일이 원래 이름 대신 임의 ID로 저장된 화면" loading="lazy" decoding="async"><figcaption>업로드한 TXT 파일이 원래 이름 대신 임의 ID로 저장된 화면</figcaption></figure>
           <p>공개 주소에서 <code>/files/not-an-id</code>를 요청하자 <code>404 Not Found</code>가 나왔다. 자동 테스트에는 저장 디렉터리 밖에 시험 파일을 두고 <code>../outside</code> 같은 ID를 전달하는 경우도 넣었다. 이 요청 역시 404가 나오는지 검사했다.</p>
+          <figure class="article-figure"><img src="../assets/posts/frontier-go-file-share/public-not-found-redacted.png" alt="공개 주소에서 형식에 맞지 않는 파일 ID를 요청하자 404 응답이 나온 화면" loading="lazy" decoding="async"><figcaption>형식에 맞지 않는 파일 ID를 요청하자 404가 반환됐다.</figcaption></figure>
         </section>
         <section id="download">
           <p class="article-number">09</p>
